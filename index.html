@@ -13,13 +13,17 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:"VT323",monospace;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.console{width:min(96vw,900px,calc((100vh - 250px)*16/9));min-width:300px}
+.console{width:min(97vw,1280px,calc((100vh - 215px)*16/9));min-width:300px}
 .screen{position:relative;width:100%;aspect-ratio:16/9;border:4px solid #000;box-shadow:0 0 0 4px #3A2F5C,0 20px 60px rgba(0,0,0,.6);overflow:hidden;background:#000}
 .screen canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #probe{display:none!important}
 .hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px 10px;pointer-events:none;
   font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.3vw,12px);text-shadow:2px 2px 0 #000;transition:opacity .4s}
 .hud .heart{color:var(--pink)}
+.banner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(16,12,30,.72);opacity:0;pointer-events:none;transition:opacity .5s;z-index:6;text-align:center}
+.banner.on{opacity:1}.banner .b1{font-family:"Press Start 2P",monospace;font-size:clamp(14px,2.6vw,26px);color:var(--gold)}
+.banner .b2{font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.5vw,15px);color:#fff}.banner span{color:var(--pink)}
+.hud>span{background:rgba(16,12,30,.72);padding:5px 8px 4px;border-radius:4px}
 .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .fade.on{opacity:1;pointer-events:auto}
 .card-time{font-family:"Press Start 2P",monospace;font-size:clamp(18px,4vw,36px);color:var(--gold)}
@@ -30,7 +34,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .title p{font-size:clamp(18px,2.6vw,28px);margin:12px 0 0;color:#E9DDF5}
 /* loading (the secret check-up) */
 .loader{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.loader[hidden],#startHint[hidden]{display:none}
+.loader[hidden],#startHint[hidden],#beginHint[hidden]{display:none}
 .bar{width:min(46%,300px);min-width:160px;height:16px;border:3px solid var(--ink);background:#2E2650;padding:2px;box-shadow:3px 3px 0 #000}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s steps(6)}
 .loadtext{font-size:clamp(16px,2.2vw,22px);color:#E9DDF5;text-shadow:2px 2px 0 #000}
@@ -60,18 +64,18 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .btn{font-family:"Press Start 2P",monospace;background:#2E2650;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 #000;
   width:58px;height:50px;font-size:16px;touch-action:none;cursor:pointer}
 .btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 #000}
-.btn.a{background:var(--pink);width:64px}
+.btn.a{background:var(--pink);width:auto;padding:0 14px;font-size:11px}
 .keys{color:var(--dim);font-size:20px;text-align:center;flex:1}
 .mute{background:none;border:none;color:var(--dim);font-family:"VT323";font-size:20px;cursor:pointer}
 /* note overlay */
 .overlay{position:absolute;inset:0;background:rgba(10,8,20,.78);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
 .overlay.on{opacity:1;pointer-events:auto}
-.paper{background:#FFE97A;color:#2B2320;padding:3% 4%;width:min(86%,560px);max-height:94%;overflow:auto;box-shadow:6px 6px 0 #000;transform:rotate(-1.5deg);
-  font-size:clamp(13px,1.85vw,20px);line-height:1.05;border:3px solid #2B2320}
+.paper{background-color:#FFE97A;color:#2B2320;padding:3% 4%;width:min(86%,560px);max-height:94%;overflow:auto;box-shadow:6px 6px 0 #000;
+  font-size:clamp(13px,1.85vw,20px);line-height:1.5;border:3px solid #2B2320}
 .paper.folding>*{visibility:hidden}
 .paper h2{font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.4vw,14px);margin:0 0 10px}
 .paper ol{margin:0;padding-left:1.4em}
-.paper li{margin-bottom:.2em}
+.paper li{margin:0}
 .paper li .took{color:#C8402F;font-size:.85em;margin-left:.4em}
 .paper li.gone .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#C8402F;opacity:.65}
 .paper li.kept .t{color:#2F7A4E;font-weight:bold}
@@ -85,10 +89,75 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .end .close{font-size:clamp(20px,3vw,32px);line-height:1.2;max-width:90%}
 .end h3{font-family:"Press Start 2P",monospace;font-size:clamp(12px,2vw,18px);color:var(--pink);margin:6% 0 3%}
 .end button{font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.2vw,11px);background:var(--ink);color:#000;border:none;padding:10px 14px;cursor:pointer}
+/* v2: the inner voice — its own look, with a tiny accent in the colour of whoever the line came from */
+.panel.voicep{background:#0B0816}
+.name.voice{background:#0B0816!important;color:var(--gold);border:2px solid var(--gold)}
+.text.voicet{color:#F3EAF7;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--from,#FFD25E)}
+.choices li.small{font-size:.78em;opacity:.8}
+.choices li.wait{visibility:hidden}
+/* v3: the inner voice as a thought bubble next to your head */
+.thought{position:absolute;max-width:44%;background:#FFFFFF;color:#1D1830;border:3px solid #1D1830;border-radius:22px;padding:10px 16px 12px;
+  font-size:clamp(16px,2.3vw,26px);line-height:1.12;box-shadow:4px 4px 0 #000;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+.thought.on{opacity:1}
+.thought .tt{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--from,#FFD25E)}
+.thought i{position:absolute;border-radius:50%;background:#FFFFFF;border:3px solid #1D1830}
+.thought i.d1{width:16px;height:16px;bottom:-20px}.thought i.d2{width:9px;height:9px;bottom:-34px}
+.thought.l i.d1{left:10px}.thought.l i.d2{left:2px}.thought.r i.d1{right:10px}.thought.r i.d2{right:2px}
+/* v3: the phone pops up full size; messages as chat bubbles. Battery only shows when the phone is on screen. */
+.phone{position:absolute!important;top:5%!important;bottom:5%;right:4%!important;width:31%!important;display:flex;flex-direction:column;
+  background:#1D1830!important;border:4px solid #F3EAF7!important;border-radius:18px;box-shadow:6px 6px 0 #000!important;padding:10px 10px 14px!important;z-index:3}
+.phone .top{font-size:clamp(7px,1vw,10px)}
+.phone .app{margin:8px 0 6px!important;padding-bottom:6px;border-bottom:2px solid #3A2F5C;font-size:clamp(7px,1.1vw,11px)}
+.phone .chat{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-family:"VT323",monospace;font-size:clamp(14px,1.9vw,20px);line-height:1.05}
+.phone .b{max-width:86%;padding:5px 9px;border-radius:12px;background:#F3EAF7;color:#1D1830;align-self:flex-start;animation:pop .25s ease-out}
+.phone .b.me{align-self:flex-end;background:var(--gold)}
+.phone .b.sys{align-self:center;background:none;color:var(--dim);font-size:.85em;text-align:center}
+.phone .b small{display:block;font-family:"Press Start 2P",monospace;font-size:clamp(7px,1.1vw,11px);margin-bottom:4px;opacity:.85}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* v4: the note folds like paper */
+.flap{position:fixed;z-index:30;background:#F2DC6A;background-image:repeating-linear-gradient(transparent 0 13px,rgba(181,154,58,.35) 13px 14px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);backface-visibility:visible}
+.paper.folding{background-image:repeating-linear-gradient(transparent 0 13px,rgba(181,154,58,.35) 13px 14px)}
+/* v3: end screen keeps the room dimly lit until you turn off the light */
+.end.dim{background:rgba(8,6,18,.72)!important}
+.end.dark{background:#000!important}
+/* v2: the phone — battery only shows when the phone is on screen */
+.phone{position:absolute;top:9%;right:3%;width:24%;min-width:120px;background:#1D1830;border:3px solid #F3EAF7;box-shadow:4px 4px 0 #000;padding:6px 8px 10px;
+  font-family:"Press Start 2P",monospace;font-size:clamp(6px,1vw,10px);color:#F3EAF7;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.phone.on{opacity:1;transform:none}
+.phone .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.phone .bat{display:inline-block;width:26px;height:11px;border:2px solid #F3EAF7;padding:1px;position:relative;vertical-align:middle}
+.phone .bat::after{content:"";position:absolute;right:-5px;top:2px;width:3px;height:4px;background:#F3EAF7}
+.phone .bat i{display:block;height:100%;background:#7DDB8A}
+.phone .bat.low i{background:#FF4F7B}
+.phone .app{margin-top:8px;color:var(--gold);font-size:clamp(10px,1.7vw,17px)!important;line-height:1.3}
+/* v2: end screen lines */
+.end .line{font-size:clamp(18px,2.7vw,28px);line-height:1.2;max-width:92%;margin:1.2% 0;opacity:0;transition:opacity 1s}
+.end .line.on{opacity:1}
+/* the closing question: speaks to the player, not the character */
+.end .line.question{font-size:clamp(22px,3.6vw,38px);color:var(--gold);margin-top:4%;padding:.5em .9em;border:3px solid var(--gold);border-radius:14px;
+  box-shadow:5px 5px 0 #000;background:rgba(255,210,94,.08);transform:scale(.94);transition:opacity 1.4s,transform 1.4s}
+.end .line.question.on{transform:scale(1);animation:qglow 2.4s ease-in-out 1.4s infinite}
+@keyframes qglow{0%,100%{box-shadow:5px 5px 0 #000,0 0 0 rgba(255,210,94,0)}50%{box-shadow:5px 5px 0 #000,0 0 22px rgba(255,210,94,.45)}}
+.end .line.twist{color:var(--pink);font-family:"Press Start 2P",monospace;font-size:clamp(10px,1.7vw,16px);line-height:1.6;margin-top:3%}
+.end .receipt{font-family:"VT323",monospace;background:#F7F1E6;color:#2B2320;padding:8px 14px;font-size:clamp(14px,2vw,20px);text-align:left;white-space:pre;box-shadow:4px 4px 0 #333;transform:rotate(-1deg)}
+.end .gn{font-size:clamp(22px,3.4vw,34px);color:var(--gold);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:6px}
+#ask[hidden],#pick[hidden]{display:none!important}
 /* debug: add ?debug to the address */
 #debug{position:fixed;right:8px;bottom:8px;background:rgba(0,0,0,.85);color:#fff;font:12px monospace;padding:8px;display:none;z-index:9;max-width:340px}
 #debug video{width:320px;display:block;margin-bottom:6px;transform:scaleX(-1)}
 #debug .sw{display:inline-block;width:12px;height:12px;vertical-align:middle;border:1px solid #fff;margin-right:4px}
+/* story: the outfit check as an Instagram-style story, in the game's pixel style */
+.phone .story{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.story .bars{display:flex;gap:3px}
+.story .bars i{flex:1;height:3px;background:#3A2F5C;border-radius:2px;overflow:hidden;position:relative}
+.story .bars i b{position:absolute;left:0;top:0;bottom:0;width:0;background:#F3EAF7;transition:width 6s linear}
+.story .who{display:flex;align-items:center;gap:6px;font-size:clamp(6px,.9vw,9px)}
+.story .av{width:14px;height:14px;border-radius:50%;border:2px solid #1D1830;box-shadow:0 0 0 2px #FF4F7B,0 0 0 4px #FFD25E;margin:3px}
+.story .pic{flex:1;min-height:0;position:relative;border:3px solid #F3EAF7;border-radius:6px;overflow:hidden;background:#000}
+.story canvas{width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;display:block}
+.story .stk{position:absolute;left:50%;top:10%;transform:translateX(-50%) rotate(-6deg);background:#F3EAF7;color:#1D1830;padding:3px 6px;font-size:clamp(7px,1vw,11px);box-shadow:2px 2px 0 #000;white-space:nowrap}
+.story .foot{display:flex;justify-content:space-between;font-size:clamp(6px,.9vw,9px);color:#C9BEDD}
+.story .foot .h{color:#FF4F7B}
 </style>
 </head>
 <body>
@@ -96,15 +165,19 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
   <div class="screen" id="screen">
     <canvas id="c" width="240" height="135"></canvas>
     <div class="hud" id="hud"><span id="clock">07:00 · YOUR ROOM</span><span><span class="heart">♥</span> <span id="pleased">0</span> PLEASED</span></div>
+    <div class="phone" id="phone"><div class="top"><span id="phClock">07:30</span><span><span class="bat" id="bat"><i id="batFill"></i></span> <span id="batPct">100%</span></span></div><div class="app" id="phApp">MESSAGES</div><div class="chat" id="phChat"></div></div>
+    <div class="thought" id="thought"><span class="tt" id="thText"></span><i class="d1"></i><i class="d2"></i></div>
     <div class="overlay" id="overlay"><div class="paper" id="paper"></div></div>
+    <div class="banner" id="banner"><div class="b1">LET'S START THE DAY!</div><div class="b2">Goal: make everyone happy <span>♥</span></div></div>
     <div class="fade" id="fade"><div class="card-time" id="ctime"></div><div class="card-place" id="cplace"></div></div>
     <div class="end" id="end"></div>
     <div class="title" id="title">
       <h1>NEED TO<br><span>PLEASE</span></h1>
       <p>a day of your life</p>
-      <p class="ask" id="ask">who are you today?</p>
-      <div class="pick" id="pick"><button type="button" data-g="girl" aria-pressed="false">GIRL</button><button type="button" data-g="boy" aria-pressed="false">BOY</button></div>
-      <div class="loader" id="loader" aria-live="polite">
+      <p class="ask" id="ask" hidden>who are you today?</p>
+      <div class="pick" id="pick" hidden><button type="button" data-g="girl" aria-pressed="false">WOMAN</button><button type="button" data-g="boy" aria-pressed="false">MAN</button><button type="button" data-g="other" aria-pressed="false">OTHER</button></div>
+      <p class="blink" id="beginHint" style="margin-top:22px">▶ press SPACE or tap to wake up</p>
+      <div class="loader" id="loader" aria-live="polite" hidden>
         <div class="bar" role="progressbar" aria-label="Loading"><i id="barFill"></i></div>
         <div class="loadtext" id="loadText">loading…</div>
       </div>
@@ -115,9 +188,9 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
   <div class="panel" id="panel"><div class="idle">…</div></div>
   <div class="controls">
     <div class="pad"><button class="btn" id="bl" aria-label="walk left">◀</button><button class="btn" id="br" aria-label="walk right">▶</button></div>
-    <div class="keys">← → walk · E / SPACE talk &amp; continue</div>
+    <div class="keys">← → walk · SPACE interact &amp; continue</div>
     <button class="mute" id="mute">♪ sound on</button>
-    <button class="btn a" id="ba" aria-label="action">A</button>
+    <button class="btn a" id="ba" aria-label="space">SPACE</button>
   </div>
 </div>
 <div id="debug"><video id="cam" playsinline muted></video><canvas id="dbgCanvas" style="width:320px;display:block;margin-bottom:6px"></canvas><div id="dbgText">reading…</div></div>
@@ -128,16 +201,14 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 /* =========================================================
    CONTENT — the 8 plans and who takes them (swap in survey data)
    ========================================================= */
+// v2: your own plans for the day (the morning note). Lost plans are crossed out at the end.
 const PLANS = [
-  {plan:"morning run",                    took:"Mum's doctor appointment", people:1},
-  {plan:"finally work on MY project",     took:"the boss's slides",        people:1},
-  {plan:"ramen for lunch",                took:"'whatever you guys want!'",people:3},
-  {plan:"one hot coffee in peace",        took:"Réka's bad day",           people:1},
-  {plan:"a lazy weekend, zero plans",     took:"moving boxes + Sunday lunch", people:14},
-  {plan:"a quiet night on the sofa",      took:"Dóri's birthday party",    people:1},
-  {plan:"wear my yellow top",             took:"three opinions",           people:3},
-  {plan:"post a photo that looks like me",took:"1,284 strangers",          people:1284},
-  {plan:"8 hours of sleep",               took:"'quick q 🙏'",             people:1},
+  {id:"rest",     plan:"tonight: rest, finally"},
+  {id:"steak",    plan:"a good steak for lunch"},
+  {id:"project",  plan:"finally work on MY project"},
+  {id:"yellow",   plan:"wear my favourite outfit"},
+  {id:"saturday", plan:"a lazy Saturday"},
+  {id:"sleep",    plan:"8 hours of sleep"},
 ];
 
 /* =========================================================
@@ -196,7 +267,7 @@ function sprite(map,pal,cx,y,flip){
     ctx.fillStyle=pal[ch];ctx.fillRect(flip?x0+(w-1-c):x0+c,Math.round(y)+r,1,1);}
 }
 // tiny 3x5 font for signs
-const F={A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",Y:"101101010010010",Z:"111001010100111","!":"010010010000010"," ":"000000000000000","0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111",":":"000010000010000",".":"000000000000010"};
+const F={"?":"111001011000010","+":"000010111010000","♪":"011010010110110",A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",Y:"101101010010010",Z:"111001010100111","!":"010010010000010"," ":"000000000000000","0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111",":":"000010000010000",".":"000000000000010"};
 function txt(s,x,y,c,k=1){for(const ch of s){const g=F[ch]||F[" "];for(let i=0;i<15;i++)if(g[i]==="1")px(x+(i%3)*k,y+(i/3|0)*k,k,k,c);x+=4*k;}}
 
 function hex2rgb(h){h=h.replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16))}
@@ -220,11 +291,42 @@ function buildPlayer(){
     head=GUY.slice(0,12).map((r,i)=>i<3?r.replace(/h/g,"s"):(i<8&&!CHAR.hairSides)?r.replace(/h/g,"s"):r);
   }
   else if(g==="girl")head=long?GIRL.slice(0,12):[...GIRL.slice(0,9),...GUY.slice(9,12)];   // long hair or a bob
+  else if(g==="other")head=camLen==="long"?GIRL.slice(0,12):[...GIRL.slice(0,9),...GUY.slice(9,12)];   // in between: a bob unless the camera saw long hair
   else{head=GUY.slice(0,12);if(long)head=head.map((r,i)=>{if(i<3||i>10)return r;const a=[...r];a[1]="h";if(a[2]===".")a[2]="h";return a.join("")})}
   let m=[...head,...GIRL.slice(12)];
   if(CHAR.age==="middle-aged")m[1]=m[1].slice(0,4)+"gg"+m[1].slice(6);   // a grey streak
   if(CHAR.age==="child")m=m.filter((_,i)=>i!==14&&i!==17);                // a bit shorter
+  m=addFacialHair(m);
+  m=addGlasses(m);
   PMAP=m;PWALK=withWalk(m);
+}
+// o = glasses: rims around each eye (top rim on the row above, sides on the eye row), bridge between; lighter than the eyes so they still read
+function addGlasses(m){
+  if(CHAR.source==="default"||!CHAR.glasses)return m;
+  const g=m.map(r=>[...r]),r0=g.findIndex(r=>r.filter(c=>c==="e").length>=2);if(r0<0)return m;
+  const eyes=g[r0].map((c,x)=>c==="e"?x:-1).filter(x=>x>=0),[a,b]=[eyes[0],eyes[eyes.length-1]];
+  const put=(x,y)=>{if(g[y]&&g[y][x]!==undefined&&g[y][x]!=="e")g[y][x]="o"};
+  for(const x of [a-1,a+1,b-1,b+1])put(x,r0);                  // sides + bridge
+  for(const x of [a-1,a,a+1,b-1,b,b+1])put(x,r0-1);            // top rim
+  return g.map(r=>r.join(""));
+}
+// f = facial hair, z = stubble (a light shadow). Placed around the mouth, only on face pixels.
+function addFacialHair(m){
+  const style=CHAR.source==="default"?"none":CHAR.facialHair||"none";
+  if(style==="none")return m;
+  const g=m.map(r=>[...r]),r0=g.findIndex(r=>r.includes("m"));if(r0<0)return m;
+  const cm=g[r0].indexOf("m"),put=(x,y,c)=>{if(g[y]&&g[y][x]==="s")g[y][x]=c};
+  const face=y=>{const xs=g[y].map((c,x)=>c==="s"?x:-1).filter(x=>x>=0);return xs.length?[Math.min(...xs),Math.max(...xs)]:null};
+  const L=style==="stubble"?"z":"f";
+  const tache=()=>{for(const x of [cm-1,cm,cm+1])put(x,r0-1,"f")};
+  if(style==="moustache")tache();
+  if(style==="goatee"){for(const x of [cm-1,cm,cm+1])put(x,r0+1,L);put(cm-1,r0,L);put(cm+1,r0,L)}
+  if(style==="beard"||style==="stubble"){
+    for(const y of [r0,r0+1]){const f=face(y);if(f)for(let x=f[0];x<=f[1];x++)put(x,y,L)}
+    for(const y of [r0-1,r0-2]){const f=face(y);if(f){put(f[0],y,L);put(f[1],y,L)}}   // up the cheeks
+  }
+  if(CHAR.withMoustache)tache();
+  return g.map(r=>r.join(""));
 }
 
 /* =========================================================
@@ -241,20 +343,47 @@ const PAL={
   reka:P({h:"#C8402F",t:"#8E9A6B",p:"#3B4A6B",b:"#2B2320"}),
   guest1:P({h:"#E3B341",t:"#B07CC6",p:"#2B2320",b:"#2B2320"}),
   guest2:P({h:"#3A2E2A",t:"#E9805F",p:"#2F3550",b:"#F4F4F4",s:"#A8724F"}),
+  lady:P({h:"#D9D4CC",t:"#4E9A5B",p:"#5A4E66",b:"#7A4A30",s:"#E8B996"}),
+  pass1:P({h:"#2B2320",t:"#7A8C5A",p:"#3B4A6B",b:"#2B2320",s:"#D49C72"}),
+  pass2:P({h:"#C8402F",t:"#E6E1D8",p:"#4A4F59",b:"#7A4A30",s:"#F7DCC4"}),
+  pass3:P({h:"#5A3B2A",t:"#D9823B",p:"#2B2F3A",b:"#F4F4F4",s:"#8A5535"}),
+  gizi:P({h:"#E6E2DC",t:"#7C5A9E",p:"#5A4E66",b:"#3A2E2A",s:"#EBC6A8"}),
+  alex:P({h:"#3A2E2A",t:"#5B7FA8",p:"#2F3550",b:"#F4F4F4",s:"#C98F6A"}),
+  alexW:P({h:"#6B3E26",t:"#5B7FA8",p:"#2F3550",b:"#F4F4F4",s:"#C98F6A"}),
 };
+const CAT=["c...c..","cc.cc..","ccccc..","cecec.c","ccccc.c",".ccccc.","cc..cc."];
+const CATPAL={c:"#E9A050",e:"#2B2320"};
 
 /* =========================================================
    STATE
    ========================================================= */
 let S, rooms, room, player, particles=[], busy=false, started=false, ready=false, keys={}, tNow=0;
 function newState(){
-  S={ri:0,pleased:0,upset:0,result:[],shirt:"#F2C230",yes:0,
-     f:{shoes:true,pile:false,ramenOn:true,coffeeHot:true,weekendFree:true,phoneLR:true,nightPhone:true,photo:false}};
+  S={ri:0,pleased:0,upset:0,result:[],shirt:(typeof CHAR!=="undefined"&&CHAR&&CHAR.shirt)||"#F2C230",
+     yes:0,        // every time you pleased someone (endings, battery)
+     tired:0,      // how worn out you LOOK (colour, avatar) — gets a bit better when you choose for yourself
+     run:0,        // yeses in a row (5 → the inner voice cracks)
+     cracked:false,
+     decisions:0,
+     unasked:0,    // hidden: things you did that nobody asked for
+     shared:false, // you told someone how you really are
+     debt:false,   // you took Gizi néni's cookies
+     lost:{},      // own plans that got taken: id → by what
+     met:new Set(),// people who talked to you (for the mirror)
+     f:{shoes:true,pile:false,grillOn:true,coffeeHot:true,weekendFree:true,phoneLR:false,nightPhone:true,photo:false,dishes:true,doorNote:false}};
   particles=[];
 }
+// how tired you LOOK: barely in the morning, more in the afternoon, fully in the evening
+// how tired you LOOK: grows only when you say yes against yourself (a bit more later in the day), shrinks a tiny bit when you choose yourself
+function tmult(){const h=parseInt((room&&room.time)||"07",10);return h<12?.4:h<17?.7:1}
+function look(){return S?S.lk||0:0}
 function playerPal(){
-  const f=S?Math.min(.85,S.yes*.11):0;
-  const p={h:CHAR.age==="old"?HAIR.grey:CHAR.hair,g:HAIR.grey,s:CHAR.skin,e:"#2B2320",m:"#B5523B",t:S?S.shirt:"#F2C230",p:"#3B4A6B",b:"#E9805F"};
+  const f=S?Math.min(.6,look()*.05):0;
+  const top=S?S.shirt:"#F2C230",pants=(c=>Math.hypot(c[0]-59,c[1]-74,c[2]-107))(hex2rgb(top))<70?"#8FA3C4":"#3B4A6B";   // light jeans if your top is dark blue
+  const p={h:CHAR.age==="old"?HAIR.grey:CHAR.hair,g:HAIR.grey,s:CHAR.skin,e:"#2B2320",m:"#B5523B",t:top,p:pants,b:"#E9805F"};
+  p.o="#5B6170";                                                         // glasses frame
+  const fc=CHAR.beard||p.h;p.f=fc;                                       // facial hair in its own colour
+  {const a=hex2rgb(CHAR.skin),b=hex2rgb(fc);p.z="#"+a.map((v,i)=>Math.round(v*.55+b[i]*.45).toString(16).padStart(2,"0")).join("")}  // stubble
   for(const k in p)p[k]=desat(p[k],f);return p;
 }
 
@@ -276,10 +405,16 @@ function bedroom(night){
   });
   // bed
   px(6,72,6,40,"#7A4A30");px(6,94,66,16,"#8C5A3C");px(10,88,60,8,"#F7F1E6");px(26,86,44,12,night?"#B5523B":"#E9805F");px(26,86,44,2,night?"#C8604A":"#F19B7E");px(12,84,14,6,"#FFFFFF");
+  if(S.f.partnerBed){const pa=partner();px(14,82,8,6,pa.p.h);px(15,84,6,4,pa.p.s);px(15,84,6,1,pa.p.h);px(24,86,20,10,night?"#B5523B":"#E9805F");
+    if(!S.f.inBed){if(step(1))txt("z",22,76,"#9C8FB5");else txt("Z",24,72,"#9C8FB5")}}
+  if(S.f.inBed){const pp=playerPal();px(26,84,14,6,"#FFFFFF");px(28,82,8,6,pp.h);px(29,84,6,4,pp.s);px(29,84,6,1,pp.h);px(30,86,1,1,"#2B2320");px(33,86,1,1,"#2B2320");px(26,88,44,10,night?"#B5523B":"#E9805F");px(26,88,44,1,night?"#C8604A":"#F19B7E")}
+  if(S.f.kiss&&tNow-S.f.kiss<2.2)sprite(HEART,{h:"#FF4F7B"},24,70-Math.round((tNow-S.f.kiss)*6),false);
+  if(S.f.alarm){ctx.fillStyle=`rgba(255,240,170,${.15+.15*step(6)})`;ctx.fillRect(68,84,22,16);if(step(3))txt("♪",88,84,"#FFD25E")}
   // nightstand + phone
   px(72,98,14,14,"#A0673F");px(73,99,12,2,"#B88053");
   if(night){px(76,92,6,2,"#FFE7A0");px(78,86,2,6,"#D9C7A6");px(74,82,10,5,"#FFD25E")} // lamp
-  if(!night&&S.f.morningPhone){                 // morning: the phone lights up, buzzes, messages pile up
+  if(S.f.holdPhone){}                            // the phone is in your hands, not on the nightstand
+  else if(!night&&S.f.morningPhone){            // morning: the phone lights up, buzzes, messages pile up
     const since=tNow-S.f.morningPhone,sh=Math.floor(tNow*14)%2;
     ctx.fillStyle=`rgba(154,230,255,${.18+.12*(Math.floor(tNow*4)%2)})`;ctx.fillRect(70,88,18,12);
     px(75+sh,95,8,3,"#2B2320");px(76+sh,96,6,1,Math.floor(tNow*4)%2?"#FFFFFF":"#9AE6FF");
@@ -303,6 +438,8 @@ function kitchen(){
   px(104,94,52,4,"#C97B5A");px(108,98,3,14,"#A0673F");px(148,98,3,14,"#A0673F");px(118,90,5,4,"#F7F1E6");px(132,91,8,3,"#FFD25E");
   px(166,56,24,56,"#F4F4F4");px(166,76,24,1,"#C9C9C9");px(186,62,2,8,"#9E9E9E");px(186,80,2,10,"#9E9E9E");
   door(212,"#5B7FA8");
+  if(S.f.dishes)for(let i=0;i<4;i++){px(30+i%2,80-i*3,14,3,"#F7F1E6");px(31+i%2,80-i*3,12,1,"#C9D6E6")}   // the dishes
+  if(!S.f.holdPhone)px(140,90,6,3,S.f.kitchenPhone?(Math.floor(tNow*4)%2?"#9AE6FF":"#4FB3A9"):"#2B2320");                // phone on the table
   if(S.f.shoes){px(196,107,7,4,"#E9805F");px(196,106,3,1,"#E9805F");px(196,110,8,1,"#FFF");px(204,108,6,3,"#E9805F");px(204,110,7,1,"#FFF")}
 }
 function office(){
@@ -325,8 +462,8 @@ function street(){
   floor("#B3ABA5","#9A928C");
   // ramen shop
   px(8,58,82,54,"#F3E2C7");for(let i=0;i<10;i++)px(8+i*8.2,54,8,8,i%2?"#FFF":"#C8402F");px(8,62,82,2,"#8C3A2C");
-  px(26,40,46,12,"#2B2320");txt("RAMEN",30,44,S.f.ramenOn?"#FFD25E":"#5A4E66");
-  if(S.f.ramenOn&&Math.floor(tNow*2)%2)px(24,38,50,1,"#FFD25E");
+  px(26,40,46,12,"#2B2320");txt("GRILL",30,44,S.f.grillOn?"#FFD25E":"#5A4E66");
+  if(S.f.grillOn&&Math.floor(tNow*2)%2)px(24,38,50,1,"#FFD25E");
   px(14,72,30,26,"#9FD3F0");px(18,90,8,4,"#F7F1E6");px(20,88,4,2,"#E9B04F");px(54,70,20,42,"#7A4A30");
   // lamp post
   px(116,40,3,72,"#3A3A3A");px(110,36,15,5,"#3A3A3A");
@@ -341,8 +478,8 @@ function breakroom(){
   px(40,88,160,24,"#8C6A4F");px(38,86,164,4,"#EDE3D2");
   px(70,68,18,18,"#2B2320");px(72,70,14,6,"#5A4E66");px(76,80,6,4,"#C9C9C9");
   // cup
-  const cold=!S.f.coffeeHot;px(118,79,7,7,cold?"#C9D6E6":"#FFFFFF");px(125,81,2,3,cold?"#C9D6E6":"#FFFFFF");px(119,80,5,2,cold?"#6E7C8F":"#6B3E26");
-  if(!cold){const o=Math.floor(tNow*3)%2;px(119+o,74,1,3,"#FFFFFF");px(122-o,72,1,4,"#FFFFFF")}
+  if(S.f.myCoffee){const cold=!S.f.coffeeHot;px(118,79,7,7,cold?"#C9D6E6":"#FFFFFF");px(125,81,2,3,cold?"#C9D6E6":"#FFFFFF");px(119,80,5,2,cold?"#6E7C8F":"#6B3E26");
+  if(!cold){const o=Math.floor(tNow*3)%2;px(119+o,74,1,3,"#FFFFFF");px(122-o,72,1,4,"#FFFFFF")}}
   px(208,52,26,60,"#F4F4F4");px(230,62,2,10,"#9E9E9E");
   px(10,50,16,16,"#F7F1E6");px(9,49,18,1,"#2B2320");px(17,52,1,6,"#2B2320");px(17,57,4,1,"#2B2320");
 }
@@ -352,9 +489,10 @@ function living(){
   // sofa
   px(36,80,74,10,"#4C6C93");px(32,88,82,16,"#5B7FA8");px(30,84,8,24,"#4C6C93");px(108,84,8,24,"#4C6C93");px(36,104,4,8,"#2B2320");px(106,104,4,8,"#2B2320");px(44,84,16,6,"#E9805F");
   // phone on sofa
-  px(78,85,7,3,S.f.phoneLR?(Math.floor(tNow*4)%2?"#9AE6FF":"#4FB3A9"):"#2B2320");
+  if(!S.f.holdPhone)px(78,85,7,3,S.f.phoneLR?(Math.floor(tNow*4)%2?"#9AE6FF":"#4FB3A9"):"#2B2320");
   // calendar
-  px(122,44,26,26,"#FFFFFF");px(122,44,26,5,"#C8402F");for(let r=0;r<4;r++)for(let c=0;c<7;c++){const we=c>=5&&r===2;px(124+c*3.3,51+r*4.5,2,3,we?(S.f.weekendFree?"#6FA866":"#E9805F"):"#C9C9C9")}
+  px(82,40,26,26,"#FFFFFF");px(82,40,26,5,"#C8402F");for(let r=0;r<4;r++)for(let c=0;c<7;c++){const we=c>=5&&r===2;px(84+c*3.3,47+r*4.5,2,3,we?(S.f.weekendFree?"#6FA866":"#E9805F"):"#C9C9C9")}
+  door(128,"#9A6A48");                                                       // the bedroom
   // mirror
   px(164,40,24,70,"#D9C7A6");px(166,42,20,66,"#CFE0E6");px(168,46,6,30,"#E6F0F3");
   const pp=playerPal();px(172,70,8,10,pp.t);px(172,60,8,8,pp.h);px(173,62,6,6,pp.s);px(172,80,8,10,pp.p);
@@ -371,33 +509,74 @@ function party(){
   // speaker
   px(4,80,16,32,"#120E1F");px(8,86,8,8,"#3A2F5C");px(8,98,8,8,"#3A2F5C");
 }
+function stairs(night){                       // the stairwell — Gizi néni's territory
+  const wall=night?"#4A4366":"#D8CFC0";
+  px(0,0,W,FLOOR,wall);px(0,60,W,2,night?"#3B3563":"#C4B8A4");
+  floor(night?"#3C3550":"#9A8F80",night?"#302A44":"#827767");
+  for(let i=0;i<8;i++)px(150+i*11,FLOOR-8-i*8,90-i*11,8,i%2?"#B3A792":"#A89C86");   // stairs going up
+  for(let i=0;i<8;i++)px(150+i*11,FLOOR-10-i*8,2,10,"#6E5440");px(150,FLOOR-74,90,2,"#6E5440");
+  door(20,"#7A4A30");txt("12",26,54,"#2B2320");         // your door
+  door(96,"#8E6FA8");txt("13",102,54,"#2B2320");        // Gizi néni's door
+  px(98,40,14,8,"#F7F1E6");txt("GIZI",99,42,"#7C5A9E");
+  px(120,FLOOR-3,8,3,"#C8402F");px(121,FLOOR-4,6,1,"#E9A050");   // the cat bowl
+  px(56,70,18,12,"#9E9E9E");px(58,72,14,3,"#2B2320");  // mailbox
+  if(night){ctx.fillStyle="rgba(20,16,50,.25)";ctx.fillRect(0,0,W,H)}
+}
 
 /* =========================================================
    DIALOGUE
    ========================================================= */
 const panel=$("panel");
 let dlg={resolve:null,typing:false,full:"",n:0,timer:null,choices:null,sel:0};
-const COLORS={MUM:"#C99BDB",BOSS:"#9FB3C8",DÓRI:"#4FB3A9",BENCE:"#8FB3E0",LILI:"#E9805F",RÉKA:"#E07A6A","AUNT KATI":"#FFB98A","COUSIN MARCI":"#FFD25E",YOU:"#FFD25E",NOTE:"#FFE97A"};
-function say(name,text){
+const COLORS={MUM:"#C99BDB",BOSS:"#9FB3C8",DÓRI:"#4FB3A9",BENCE:"#8FB3E0",LILI:"#E9805F",RÉKA:"#E07A6A","AUNT KATI":"#FFB98A","COUSIN MARCI":"#FFD25E",YOU:"#FFD25E",NOTE:"#FFE97A",
+  PARTNER:"#7FA6D6","PARTNER ♥":"#7FA6D6","MUM ♥":"#C99BDB","GIZI NÉNI":"#B48BD6","OLD LADY":"#4E9A5B",STRANGER:"#E9B04F",ZSÓFI:"#F29BB8",FRIENDS:"#4FB3A9",FOLLOWERS:"#D98FF2"};
+// the inner voice underline: four groups only — whose expectation you THINK you're meeting
+const LINE={you:"#FFD25E",family:"#C99BDB",work:"#5B8FD9",people:"#4FB3A9"};
+const LINE_GROUP={YOU:"you",MUM:"family","MUM ♥":"family","AUNT KATI":"family","COUSIN MARCI":"family",
+  BOSS:"work",LILI:"work",RÉKA:"work",BENCE:"work",
+  PARTNER:"people","PARTNER ♥":"people",DÓRI:"people",ZSÓFI:"people",FRIENDS:"people"};
+function lineColor(from){const g=LINE_GROUP[from||"YOU"];return g?LINE[g]:"transparent"}   // strangers, followers, Gizi néni: no line
+const NOT_PEOPLE=new Set(["YOU","NOTE","VOICE"]);
+// say("VOICE", text, from): the inner voice. `from` = whose expectation it really is (its colour shows as a tiny underline).
+function say(name,text,from){
   return new Promise(res=>{
     clearInterval(dlg.timer);dlg.resolve=res;dlg.choices=null;dlg.full=text;dlg.n=0;dlg.typing=true;
-    panel.innerHTML="";
-    if(name){const n=document.createElement("div");n.className="name";n.textContent=name;n.style.background=COLORS[name]||"#F3EAF7";panel.append(n)}
-    const t=document.createElement("div");t.className="text"+(name?"":" narr");panel.append(t);
+    panel.innerHTML="";panel.classList.remove("voicep");
+    if(name&&S&&S.met&&!NOT_PEOPLE.has(name))S.met.add(name);
+    if(name==="VOICE"){                       // the inner voice: a thought bubble next to your head
+      const th=$("thought"),tt=$("thText");tt.textContent=text;tt.style.setProperty("--from",lineColor(from));placeThought();th.classList.add("on");
+      const more=document.createElement("div");more.className="more blink";more.textContent="▼";panel.append(more);
+      blip(300,.05,"triangle",.03);dlg.typing=false;dlg.finish=()=>{};
+      return;
+    }
+    $("thought").classList.remove("on");
+    if($("phone").classList.contains("on")){   // on the phone: the message just appears as a bubble — nothing in the panel
+      phoneMsg(name,text);blip(700,.05,"sine",.04);
+      const more=document.createElement("div");more.className="more blink";more.textContent="▼";panel.append(more);
+      dlg.typing=false;dlg.finish=()=>{};return;
+    }
+    if(name){const n=document.createElement("div");n.className="name"+(name==="VOICE"?" voice":"");n.textContent=name==="VOICE"?"INNER VOICE":name;if(name!=="VOICE")n.style.background=COLORS[name]||"#F3EAF7";panel.append(n)}
+    const t=document.createElement("div");t.className="text"+(name?"":" narr")+(name==="VOICE"?" voicet":"");
+    if(name==="VOICE")t.style.setProperty("--from",lineColor(from));
+    panel.append(t);
     const more=document.createElement("div");more.className="more blink";more.textContent="▼";more.style.visibility="hidden";panel.append(more);
     dlg.timer=setInterval(()=>{dlg.n++;t.textContent=text.slice(0,dlg.n);if(dlg.n%3===0&&text[dlg.n-1]!==" ")blip(name?520:380,.025);
       if(dlg.n>=text.length){clearInterval(dlg.timer);dlg.typing=false;more.style.visibility="visible"}},26);
     dlg.finish=()=>{clearInterval(dlg.timer);dlg.typing=false;t.textContent=text;more.style.visibility="visible"};
   });
 }
+// options: strings, or {t, k:"please"|"self"|"silent"|"honest", delay:ms, small:true}. Pleasing options get the little ♥.
+const opt=o=>typeof o==="string"?{t:o,k:"self"}:o;
 function choose(opts,prompt){
   return new Promise(res=>{
     dlg.resolve=res;dlg.choices=opts;dlg.sel=0;dlg.typing=false;
-    panel.innerHTML="";
+    panel.innerHTML="";panel.classList.remove("voicep");$("thought").classList.remove("on");
     if(prompt){const p=document.createElement("div");p.className="text narr";p.style.minHeight="0";p.textContent=prompt;panel.append(p)}
     const ul=document.createElement("ul");ul.className="choices";panel.append(ul);
-    opts.forEach((o,i)=>{const li=document.createElement("li");li.innerHTML=i===0?`<span class="h">♥</span> ${o}`:o;
-      li.onmouseenter=()=>{dlg.sel=i;drawChoices()};li.onclick=()=>{dlg.sel=i;advance()};ul.append(li)});
+    opts.map(opt).forEach((o,i)=>{const li=document.createElement("li");li.innerHTML=o.k==="please"?`<span class="h">♥</span> ${o.t}`:o.t;
+      if(o.small)li.classList.add("small");
+      if(o.delay){li.classList.add("wait");setTimeout(()=>li.classList.remove("wait"),o.delay)}
+      li.onmouseenter=()=>{if(li.classList.contains("wait"))return;dlg.sel=i;drawChoices()};li.onclick=()=>{if(li.classList.contains("wait"))return;dlg.sel=i;advance()};ul.append(li)});
     drawChoices();
   });
 }
@@ -405,10 +584,11 @@ function drawChoices(){panel.querySelectorAll(".choices li").forEach((li,i)=>li.
 function advance(){
   if(!dlg.resolve)return;
   if(dlg.typing){dlg.finish();return}
+  if(dlg.choices){const li=panel.querySelectorAll(".choices li")[dlg.sel];if(li&&li.classList.contains("wait"))return}
   const r=dlg.resolve;dlg.resolve=null;
   if(dlg.choices){blip(700,.06);const s=dlg.sel;dlg.choices=null;r(s)}else{blip(300,.03);r()}
 }
-function idlePanel(msg){panel.innerHTML=`<div class="idle">${msg||"← → walk around · E / SPACE / A to talk"}</div>`}
+function idlePanel(msg){panel.innerHTML=`<div class="idle">${msg||"← → walk around · SPACE to interact"}</div>`}
 
 /* =========================================================
    SOUND (tiny square-wave blips)
@@ -419,7 +599,48 @@ function blip(f,d,type="square",vol=.03){if(muted)return;try{ac=ac||new (window.
   o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.06)}catch(e){}}
 function chime(){[660,880,1100].forEach((f,i)=>setTimeout(()=>blip(f,.12,"square",.035),i*90))}
 function sad(){[330,262].forEach((f,i)=>setTimeout(()=>blip(f,.2,"triangle",.06),i*160))}
-$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"♪ sound off":"♪ sound on"};
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"♪ sound off":"♪ sound on";if(muted)stopMusic(.2);else if(musicWant)playMusic(musicWant)};
+
+/* MUSIC — two little chiptune loops, made in code (no files).
+   "check": calm, for the check-up · "title": brighter, for the title screen. Stops when the day starts. */
+const SONGS={
+  check:{bpm:74,len:32,parts:[
+    {w:"triangle",v:.05,notes:[65,69,72,76,72,69,65,69, 69,72,76,79,76,72,69,72, 62,65,69,72,69,65,62,65, 64,67,71,72,71,67,64,67].map((n,i)=>[i,n,1])},
+    {w:"sine",v:.07,notes:[[0,53,8],[8,57,8],[16,50,8],[24,48,8]]},
+    {w:"sine",v:.035,notes:[[0,81,5],[8,79,5],[16,77,5],[20,76,3],[24,76,6]]}]},
+  title:{bpm:112,len:32,parts:[
+    {w:"square",v:.022,notes:[[0,76,2],[2,79,2],[4,76,1],[5,74,1],[6,72,2],[8,74,2],[10,79,2],[12,74,2],[14,71,2],
+                              [16,72,2],[18,76,2],[20,81,2],[22,79,1],[23,76,1],[24,77,2],[26,76,2],[28,74,2],[30,72,2]]},
+    {w:"triangle",v:.06,notes:[48,60,48,60,48,60,48,60, 43,55,43,55,43,55,43,55, 45,57,45,57,45,57,45,57, 41,53,41,53,41,53,41,53].map((n,i)=>[i,n,1])},
+    {w:"square",v:.008,notes:[[1,64,1],[3,67,1],[5,64,1],[7,67,1],[9,62,1],[11,67,1],[13,62,1],[15,67,1],[17,64,1],[19,69,1],[21,64,1],[23,69,1],[25,65,1],[27,69,1],[29,65,1],[31,69,1]]}]}
+};
+let mus=null,musicWant=null;
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+function playMusic(name){
+  musicWant=name;if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){return}
+  if(mus&&mus.name===name)return;
+  stopMusic(.6);
+  const song=SONGS[name],out=ac.createGain(),stepDur=60/song.bpm/2;
+  out.gain.setValueAtTime(0,ac.currentTime);out.gain.linearRampToValueAtTime(1,ac.currentTime+1.2);out.connect(ac.destination);
+  const m={name,out,next:ac.currentTime+.1,bar:0};
+  const sched=()=>{
+    while(m.next<ac.currentTime+.4){
+      for(const p of song.parts)for(const [st,n,l] of p.notes){
+        const t=m.next+st*stepDur,d=l*stepDur*.92,o=ac.createOscillator(),g=ac.createGain();
+        o.type=p.w;o.frequency.value=mtof(n);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p.v,t+.02);g.gain.setValueAtTime(p.v,t+Math.max(.03,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
+        o.connect(g).connect(out);o.start(t);o.stop(t+d+.02);
+      }
+      m.next+=song.len*stepDur;
+    }
+  };
+  sched();m.timer=setInterval(sched,150);mus=m;
+}
+function stopMusic(fade=.8){
+  if(!mus)return;const m=mus;mus=null;clearInterval(m.timer);
+  try{m.out.gain.cancelScheduledValues(ac.currentTime);m.out.gain.setValueAtTime(m.out.gain.value,ac.currentTime);m.out.gain.linearRampToValueAtTime(0,ac.currentTime+fade);setTimeout(()=>m.out.disconnect(),fade*1000+600)}catch(e){}
+}
 
 /* =========================================================
    CHOICE LOGIC
@@ -427,27 +648,98 @@ $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"♪ sound off":
 function hearts(x){for(let i=0;i<5;i++)particles.push({x:x+(Math.random()*16-8),y:80-Math.random()*6,v:12+Math.random()*10,life:1.4})}
 function countTo(to){const el=$("pleased"),from=+(el.dataset.v||0),t0=performance.now();
   (function st(t){const p=Math.min(1,(t-t0)/900),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString("en");if(p<1)requestAnimationFrame(st);else el.dataset.v=to})(t0)}
-async function decide(i,opts,npcX,prompt){
-  const c=await choose(opts,prompt);
-  const yes=c===0;S.result[i]=yes;
-  if(yes){S.yes++;S.pleased+=PLANS[i].people;countTo(S.pleased);hearts(npcX);chime()}else{S.upset+=PLANS[i].people;sad()}
-  return yes;
+/* pick(): one decision.
+   option fields:  id      — returned, for branching
+                   k       — "please" (you please someone) · "self" · "silent" · "honest"
+                   unasked — nobody actually asked for this (hidden counter)
+                   lose    — [planId, "what took it"] — crosses out one of your own plans
+                   people  — how many people it pleases (default 1)
+   Pleasing always LOOKS good (hearts, chime) — even when nobody asked. That's the trap. */
+async function pick(opts,prompt,npcX=150){
+  const i=await choose(opts,prompt);const o=opt(opts[i]);
+  if(!o.free)S.decisions++;
+  if($("phone").classList.contains("on"))phoneMsg("YOU",o.t);
+  if(o.k==="please"){
+    S.yes++;S.tired++;S.lk=(S.lk||0)+tmult();S.run++;S.pleased+=o.people||1;countTo(S.pleased);hearts(npcX);chime();
+    if(o.unasked)S.unasked+=o.unasked===true?1:o.unasked;
+  }else{S.run=0;if(o.k==="honest")S.shared=true;blip(330,.08,"triangle",.04);
+    if((o.k==="self"||o.k==="honest")&&!o.free){if(S.tired>=3)S.tired-=2;S.lk=Math.max(0,(S.lk||0)-.4)}}   // choosing for yourself: a barely visible step back
+  if(o.lose)S.lost[o.lose[0]]=o.lose[1];
+  updateWorld();
+  return o.id??i;
 }
+// the 5-yeses-in-a-row crack — called at calm moments after a scene, so it never interrupts one
+async function maybeCrack(){
+  if(S.cracked||S.run<5||!S.f.crackOk)return;S.cracked=true;   // never before the first office scene (11:00)
+  await say("VOICE","I'm a bit exhausted…","YOU");
+  await say("VOICE","…but I'll rest at the weekend.","BOSS");
+}
+// the world loses its colour as you lose yourself
+function updateWorld(){cv.style.filter=`saturate(${Math.max(.3,1-look()*.055)})`}
+function sparkle(){for(let i=0;i<5;i++)particles.push({x:player.x-6+Math.random()*12,y:FLOOR-26,v:14+Math.random()*10,life:.9,star:true});blip(990,.06,"sine",.04)}
+// the thought bubble sits next to your head (or at room.thoughtAt in fixed views)
+function placeThought(){
+  const th=$("thought"),at=(stage&&stage.at)||(S&&S.f&&S.f.thAt)||(room&&room.thoughtAt);
+  const x=at?at.x:(player?player.x:44),y=at?at.y:(S&&S.f&&S.f.seated?FLOOR-39:FLOOR-PMAP.length-3);
+  th.style.left=th.style.right="";th.style.bottom=(100-y/H*100+7)+"%";
+  if(x<W*.55){th.classList.add("l");th.classList.remove("r");th.style.left=(x/W*100-1)+"%"}
+  else{th.classList.add("r");th.classList.remove("l");th.style.right=(100-x/W*100-1)+"%"}
+}
+function phoneMsg(name,text){
+  const b=document.createElement("div"),chat=$("phChat");
+  if(!name){b.className="b sys";b.textContent=text}
+  else if(name==="YOU"){b.className="b me";b.textContent=text}
+  else{b.className="b";b.innerHTML=`<small>${name}</small>`;b.append(document.createTextNode(text))}
+  chat.append(b);while(chat.children.length>5)chat.firstChild.remove();
+}
+const battery=()=>Math.max(4,100-S.yes*4-S.decisions);
+async function phoneOn(app,kind){
+  if(!$("phone").classList.contains("on")){S.f.holdPhone=true;blip(150,.07,"square",.05);await wait(650)}
+  $("phClock").textContent=room?room.time:"07:00";$("phApp").textContent=(kind==="call"?"📞 ":"")+(app||"MESSAGES");$("phChat").innerHTML="";{const os=$("phStory");if(os)os.remove();$("phChat").style.display=""}
+  $("thought").classList.remove("on");
+  const ph=$("phone"),onRight=!player||player.x<W*.5;ph.style.setProperty("right",onRight?"4%":"auto","important");ph.style.setProperty("left",onRight?"auto":"4%","important");
+  const b=battery();$("batFill").style.width=b+"%";$("batPct").textContent=b+"%";$("bat").classList.toggle("low",b<25);
+  $("phone").classList.add("on");
+  [0,140].forEach(ms=>setTimeout(()=>blip(150,.07,"square",.05),ms));
+}
+// story view: a pixel "photo" cropped from the scene around you, a views counter, no likes
+function phoneStory(){
+  $("phChat").style.display="none";
+  const st=document.createElement("div");st.className="story";st.id="phStory";
+  st.innerHTML=`<div class="bars"><i><b></b></i><i></i></div><div class="who"><span class="av" style="background:${S.shirt}"></span><span>you · now</span></div><div class="pic"><canvas width="44" height="56"></canvas><span class="stk">OOTD ✨</span></div><div class="foot"><span>👁 <span id="stViews">0</span> views</span><span><span class="h">♥</span> 0</span></div>`;
+  $("phone").append(st);
+  const c=st.querySelector("canvas").getContext("2d");c.imageSmoothingEnabled=false;
+  const x0=Math.max(0,Math.min(W-44,Math.round(player.x-22)));c.drawImage(cv,x0,FLOOR-54,44,56,0,0,44,56);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=st.querySelector(".bars b");if(b)b.style.width="100%"}));
+}
+async function storyViews(n){for(let v=1;v<=n;v++){const e=$("stViews");if(e)e.textContent=v;blip(480+v*25,.02,"sine",.02);await wait(v<4?420:180)}}
+function phoneOff(){$("phone").classList.remove("on");if(S)S.f.holdPhone=false}
 
 
 /* =========================================================
    CLIPS — short, non-interactive scenes that play after a "yes"
    ========================================================= */
-let cut=null;
-async function cutscene(draw,caption,dur=3800){
-  busy=true;
+let cut=null,stage=null;   // stage = {draw, at:{x,y}} — a held scene after a clip
+// a scene that ends stays black for a moment: if another scene (or a new room) follows right away,
+// it continues from black instead of flashing the old room for a split second
+let pendingReveal=null;
+function holdBlack(){if(pendingReveal){clearTimeout(pendingReveal);pendingReveal=null;return true}return false}
+async function cutscene(draw,caption,dur=3800,o={}){
+  busy=true;$("thought").classList.remove("on");
   panel.innerHTML=`<div class="text narr">${caption}</div>`;
   $("ctime").textContent="";$("cplace").textContent="";
-  $("fade").classList.add("on");await wait(450);
+  const place=()=>{if(o.px){player.x=o.px.x;if(o.px.face)player.face=o.px.face}};   // stand where the scene left you
+  if(o.same&&!pendingReveal){                 // same room, same spot: no black, the scene just plays
+    cut={draw,t0:performance.now(),dur,same:true};await wait(dur);
+    stage=o.after||null;cut=null;place();return;
+  }
+  if(!holdBlack()){$("fade").classList.add("on");await wait(450)}
   cut={draw,t0:performance.now(),dur};$("hud").style.opacity=0;
   $("fade").classList.remove("on");await wait(dur);
   $("fade").classList.add("on");await wait(450);
-  cut=null;$("hud").style.opacity=1;$("fade").classList.remove("on");await wait(300);
+  stage=o.after||null;cut=null;place();
+  if(o.black)return;                         // a room change follows: stay black, no flash of the old room
+  pendingReveal=setTimeout(()=>{pendingReveal=null;$("hud").style.opacity=1;$("fade").classList.remove("on")},60);
 }
 function head(x,y,hair,skin){px(x,y,6,2,hair);px(x,y+2,1,4,hair);px(x+1,y+2,5,4,skin);px(x+3,y+3,1,1,"#2B2320");px(x+5,y+3,1,1,"#2B2320")}
 const step=n=>Math.floor(tNow*n)%2;
@@ -511,7 +803,7 @@ function cPresent(t){          // presenting the boss's slides
   sprite(PMAP,pp,48,FLOOR-PMAP.length,false);
   for(let k=0;k<12;k++)px(55+k,96-k*2,1,1,"#2B2320");
   const nod=t>.35?step(3):0;
-  sprite(GUY,PAL.bence,186,FLOOR-22,true);sprite(GUY,PAL.boss,204,FLOOR-22+nod,true);px(204,FLOOR-11+nod,1,4,"#C8402F");sprite(GIRL,PAL.lili,222,FLOOR-22,true);
+  sprite(GUY,PAL.bence,186,FLOOR-22,true);sprite(GIRL,PAL.boss,204,FLOOR-22+nod,true);px(204,FLOOR-11+nod,1,4,"#C8402F");sprite(GIRL,PAL.lili,222,FLOOR-22,true);
   // reactions pop up one after another
   [[.35,186,"WOOW!",68],[.52,222,"AMAZING!",54],[.68,204,"NOW I UNDERSTAND!",40],[.84,190,"SO CLEAR!",26]].forEach(([at,who,w,y])=>{
     if(t<at)return;const bw=w.length*4+5,bx=Math.max(2,Math.min(W-bw-2,who-bw/2)),pop=t<at+.04?1:0;
@@ -531,13 +823,13 @@ function cPizza(t){            // pizza with friends
 }
 function cReka(t){             // listening to Réka
   const pp=playerPal();
-  S.f.coffeeHot=t<.45;breakroom();
+  S.f.coffeeHot=t<.45;(S.f.rekaBg||breakroom)();
   px(10,50,16,16,"#F7F1E6");px(9,49,18,1,"#2B2320");
   const a=t*Math.PI*6-Math.PI/2;for(let r=0;r<6;r++)px(18+Math.round(Math.cos(a)*r),58+Math.round(Math.sin(a)*r),1,1,"#2B2320");
-  sprite(PMAP,pp,136,FLOOR-PMAP.length+(t>.5?step(1.5):0),false);
-  sprite(GIRL,PAL.reka,160,FLOOR-22,true);
+  sprite(PMAP,pp,170,FLOOR-PMAP.length+(t>.5?step(1.5):0),false);          // same spot as when you handed her the coffee
+  sprite(GIRL,PAL.reka,196,FLOOR-22,true);px(190,88,5,4,"#FFFFFF");px(195,89,1,2,"#FFFFFF");
   const words=["BLAH BLAH","EXCUSE ME!","AND THEN...","THE EMAIL!"],w=words[Math.min(3,Math.floor(t*4))],bw=w.length*4+6;
-  px(170-bw/2,60,bw,11,"#FFFFFF");px(160,71,3,3,"#FFFFFF");txt(w,170-bw/2+3,63,"#2B2320");
+  px(206-bw/2,60,bw,11,"#FFFFFF");px(196,71,3,3,"#FFFFFF");txt(w,206-bw/2+3,63,"#2B2320");
 }
 function cBoxes(t){            // Saturday: moving boxes
   const pp=playerPal();
@@ -550,9 +842,10 @@ function cBoxes(t){            // Saturday: moving boxes
   sprite(step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,toDoor);
   if(toDoor)px(x-11,FLOOR-PMAP.length+10,8,7,"#C9A36B");
 }
+const safeShirt=()=>cdist(hex2rgb(S.shirt),[216,195,165])<70?{c:"#9E9E9E",name:"grey"}:{c:"#D8C3A5",name:"beige"};
 function cBeige(t){            // changing into the beige top
-  S.shirt=t<.45?"#F2C230":(t<.65&&step(10)?"#F2C230":"#D8C3A5");
-  living();
+  const a=S.f.from||"#F2C230",b=S.f.to||"#D8C3A5";S.shirt=t<.45?a:(t<.65&&step(10)?a:b);
+  (S.f.beigeBg||living)();
   sprite(PMAP,playerPal(),150,FLOOR-PMAP.length,false);
 }
 function cPhoto(t){            // smoothing the photo
@@ -579,128 +872,706 @@ function cNight(t){            // finishing the slides at night
 }
 
 /* =========================================================
-   SCENES (the vignettes)
+   v3 — partner, new places, clips
    ========================================================= */
+const PARTNER="PARTNER ♥";
+// the partner is the opposite of who you picked
+const partner=()=>(pickedGender==="other"?CHAR.partnerW:pickedGender==="boy")?{m:GIRL,p:PAL.alexW}:{m:GUY,p:PAL.alex};
+
+function officeFront(){            // in front of the office, lunchtime
+  px(0,0,W,FLOOR,"#9FD3F0");px(40,10,20,4,"#FFF");px(44,7,12,3,"#FFF");px(170,16,24,4,"#FFF");
+  px(20,20,200,92,"#C9D3DE");for(let y=26;y<84;y+=12)for(let x=26;x<214;x+=16)px(x,y,12,9,(x+y)%3?"#8FB3D0":"#A8C6DE");
+  px(96,72,48,40,"#5B6E85");px(98,74,21,38,"#9FC3DE");px(121,74,21,38,"#9FC3DE");px(118,74,2,38,"#3A4A5E");
+  px(84,62,72,9,"#2B2320");txt("OFFICE",101,64,"#FFFFFF");
+  floor("#B3ABA5","#9A928C");
+  px(60,96,14,16,"#8C6A4F");px(62,86,4,10,"#5E8F57");px(68,84,4,12,"#6FA866");
+  px(166,96,14,16,"#8C6A4F");px(168,86,4,10,"#5E8F57");px(174,84,4,12,"#6FA866");
+}
+function tram(dir=1){               // the tram: dir 1 = to work (city goes left), -1 = home (city goes right)
+  px(0,0,W,FLOOR,"#D9DEE4");
+  px(0,22,W,44,dir<0?"#3A3350":"#2B2F3A");
+  const off=((dir*tNow*40)%64+64)%64;
+  for(let k=-1;k<5;k++){const x=k*64-off;px(x,30,26,36,"#B8C7D8");px(x+30,38,22,28,"#C9B8D0");
+    for(let yy=34;yy<62;yy+=7)px(x+4,yy,4,4,"#F4E9DA"),px(x+14,yy,4,4,"#F4E9DA")}
+  for(let x=0;x<W;x+=60){px(x,22,4,44,"#9AA3AE")}
+  px(0,20,W,3,"#9AA3AE");px(0,66,W,3,"#9AA3AE");
+  [52,150].forEach(x=>{px(x,0,3,FLOOR,"#F2C230");px(x-6,8,15,2,"#9AA3AE")});
+  for(let x=10;x<W;x+=34){px(x,12,2,6,"#9AA3AE");px(x-2,18,6,3,"#9AA3AE")}
+  floor("#5A606B","#4A4F59");
+  px(180,86,50,8,"#3D6FA8");px(180,94,50,18,"#2F5A8C");px(176,80,6,32,"#3D6FA8");
+  px(10,86,56,8,"#3D6FA8");px(10,94,56,18,"#2F5A8C");px(64,80,6,32,"#3D6FA8");               // a second bench
+  if(dir>0){                                                                                 // others who could stand up too
+    sprite(GUY.slice(0,16),PAL.pass1,24,FLOOR-36,false);px(22,FLOOR-30,5,6,"#E9805F");          // reading
+    sprite(GIRL.slice(0,16),PAL.pass2,48,FLOOR-36,false);px(52,FLOOR-24,3,4,"#2B2320");        // on the phone
+    sprite(GUY.slice(0,16),PAL.pass3,192,FLOOR-36,true);px(184,FLOOR-34,1,4,"#2B2320");px(198,FLOOR-34,1,4,"#2B2320")}  // headphones
+  if(S.f.ladySit){sprite(GIRL.slice(0,16),PAL.lady,214,FLOOR-36,true);px(224,FLOOR-9,6,8,"#C97B5A");px(204,FLOOR-9,6,8,"#E9B04F")}
+  if(dir<0){ctx.fillStyle="rgba(255,120,80,.12)";ctx.fillRect(0,0,W,H)}
+}
+function grillTop(o={}){           // top view of the lunch table
+  px(0,0,W,H,"#7A5A44");for(let y=0;y<H;y+=10)px(0,y,W,1,"#6A4C38");
+  px(70,34,100,60,"#E9DDC4");px(70,34,100,2,"#F7F1E6");
+  const head=(x,y,hair,shirt)=>{px(x-7,y-3,14,7,shirt);px(x-4,y-6,8,8,hair);px(x-3,y-5,6,2,"rgba(255,255,255,.15)")};
+  const pp=playerPal();
+  head(100,26,PAL.dori.h,PAL.dori.t);head(140,26,PAL.bence.h,PAL.bence.t);head(60,64,PAL.lili.h,PAL.lili.t);head(120,104,pp.h,pp.t);
+  txt("YOU",112,124,"#FFE97A");
+  const plate=(x,y,salad)=>{px(x,y,20,14,"#FFFFFF");px(x+2,y+2,16,10,"#F4F4F4");
+    if(salad){for(let i=0;i<7;i++)px(x+3+(i*5)%13,y+3+((i*7)%8),3,3,i%3?"#6FA866":"#8FC88A");px(x+8,y+6,2,2,"#C8402F")}
+    else{px(x+4,y+3,12,8,"#8C4A2F");px(x+5,y+5,9,1,"#5A2E1E");px(x+5,y+8,9,1,"#5A2E1E");px(x+15,y+9,3,3,"#E9B04F")}};
+  if(o.food){plate(90,40,true);plate(130,40,true);plate(76,58,true);plate(110,74,S.f.lunch!=="steak");
+    if(o.fade&&S.f.lunch!=="steak"){ctx.fillStyle=`rgba(233,221,196,${o.fade})`;ctx.fillRect(110,74,20,14)}}
+  if(o.waiter!=null){const x=o.waiter,y0=64;px(x-7,y0-3,14,7,"#2B2320");px(x-4,y0-6,8,8,"#3A2E2A");px(x+6,y0-2,4,5,"#FFFFFF");
+    if(o.tray){px(x-12,y0-12,24,8,"#C9C9C9")}}
+}
+function cWaiter(t){grillTop({waiter:W+10-(W+10-190)*Math.min(1,t*1.4)})}
+cWaiter.noBars=true;   // top view of the table: no cinema bars, they would cut off the table and "YOU"
+function cFood(t){
+  if(t<.45)grillTop({waiter:190,tray:true});
+  else grillTop({food:true,waiter:t<.7?190+(t-.45)*200:null,fade:t>.7?Math.min(.5,(t-.7)*2):0});
+}
+cFood.noBars=true;
+
+function cGroupWalk(t){            // from the office to the grill, together
+  street();
+  const x0=200-t*170;
+  [[GIRL,PAL.dori,0],[GUY,PAL.bence,14],[GIRL,PAL.lili,28]].forEach(([m,p,d])=>{const x=x0+d+16;if(x>66)sprite(step(8)?m:m,p,x,FLOOR-22+step(8),true)});
+  if(x0>64)sprite(step(8)?PWALK:PMAP,playerPal(),x0,FLOOR-PMAP.length,true);
+}
+function cWork(t){                // working at your desk until lunch
+  const pp=playerPal();office();
+  sprite(PMAP,pp,40,FLOOR-PMAP.length,false);
+  if(step(10))px(50,90,3,1,"#2B2320");
+  for(let i=0;i<Math.floor(t*6);i++)px(48+(i%3)*5,80-Math.floor(i/3)*3,3,1,"#FFFFFF");
+  const m=11*60+20+Math.round(t*70),time=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  txt(time,190,10,"#2B2320",2);
+}
+function cMakeCoffee(t){           // making your own coffee
+  const pp=playerPal();S.f.myCoffee=t>.8;breakroom();
+  sprite(PMAP,pp,82,FLOOR-PMAP.length,true);
+  px(76,80,5,5,"#FFFFFF");px(77,85-Math.round(t*4),3,Math.round(t*4),"#6B3E26");
+  if(t>.3&&step(3)){px(78,74,1,4,"#FFFFFF");px(80,72,1,4,"#FFFFFF")}
+  if(t<.8&&step(6))px(78,78,1,2,"#6B3E26");
+}
+function cSip(t,cold){                // drinking your coffee — warm and quiet, or gone cold
+  const pp=playerPal();S.f.myCoffee=false;breakroom();
+  sprite(PMAP,pp,82,FLOOR-PMAP.length,true);
+  const up=t>.25&&t<.7,cy=up?FLOOR-PMAP.length+7:FLOOR-14;
+  px(74,cy,5,5,"#FFFFFF");px(75,cy+1,3,1,"#6B3E26");
+  if(!cold&&step(3)){px(75,cy-5,1,4,"#FFFFFF");px(77,cy-7,1,4,"#FFFFFF")}
+  if(cold&&t>.7){const y=FLOOR-PMAP.length;px(84,y+6,1,1,"#2B2320");px(86,y+6,1,1,"#2B2320");px(83,y+9,4,1,"#7A4A30")}   // a grimace
+  if(!cold&&t>.7&&step(2))txt("♪",92,FLOOR-PMAP.length-6,"#FFD25E");
+}
+function cLie(){                    // the balanced night: lying in bed, phone away
+  const pp=playerPal();bedroom(true);sprite(PMAP.slice(0,12),pp,38,86,false);
+  const x0=38-Math.floor(PMAP[0].length/2),er=PMAP.findIndex(r=>r.includes("e"));
+  [...PMAP[er]].forEach((ch,c)=>{if(ch==="e")px(x0+c,86+er,1,1,pp.s)});           // eyes closed
+}
+function cDishes(t){               // you do the dishes nobody asked you to do
+  const pp=playerPal(),pa=partner();S.f.dishes=t<.8;kitchen();
+  sprite(PMAP,pp,38,FLOOR-PMAP.length,false);
+  sprite(pa.m,pa.p,150,FLOOR-22,true);
+  for(let i=0;i<Math.floor(t*5);i++)px(52,84-i*3,12,3,"#FFFFFF");
+  if(step(4))px(30,76,2,2,"#BDE6F7");
+}
+function cWalk(t){                 // walking the stranger all the way there
+  const pp=playerPal();street();
+  ctx.fillStyle="rgba(0,0,0,.08)";ctx.fillRect(0,0,W,H);
+  if(t>.55){const bx=W-(t-.55)/.45*70;px(bx,34,80,78,"#F4F4F4");px(bx,34,80,10,"#4E9A5B");txt("POSTA",bx+6,37,"#FFFFFF");px(bx+30,70,20,42,"#5B7FA8")}
+  const x=Math.min(150,40+t*150),walking=x<150;
+  sprite(walking&&step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+  sprite(GUY,PAL.guest2,x+16,FLOOR-22+(walking?step(8):0),false);
+  const m=Math.round(t*20);txt("+"+m+" MIN",6,10,"#2B2320",2);
+}
+function cPharmacy(t){             // the headache overshoot
+  const pp=playerPal();office();
+  sprite(GUY,PAL.bence,150,FLOOR-22,true);
+  const x=Math.min(128,20+t*260);
+  sprite(t<.42&&step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+  px(x+6,FLOOR-12,8,9,"#FFFFFF");px(x+7,FLOOR-10,6,1,"#4E9A5B");px(x+8,FLOOR-14,4,3,"#C97B5A");
+  if(t>.55){px(x-12,FLOOR-14,7,8,"#F4F4F4");px(x-11,FLOOR-13,5,2,"#6B3E26")}
+  if(t>.7){const w="OH... THANKS?",bw=w.length*4+6;px(150-bw/2,58,bw,11,"#FFFFFF");px(150,69,3,3,"#FFFFFF");txt(w,150-bw/2+3,61,"#2B2320")}
+}
+function cMeeting(t,after){         // the 3pm meeting: an hour of bla bla (after = the moment it ends)
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#DCE2EC");floor("#7E8798","#6A7283");
+  px(78,14,84,46,"#2B2320");px(80,16,80,42,"#FFFFFF");txt("SYNC",86,20,"#5B7FA8");             // whiteboard
+  for(let i=0;i<4;i++)px(86,32+i*6,34+((i*17)%30),2,"#9FB3C8");
+  px(188,16,17,17,"#2B2320");px(190,18,13,13,"#FFFFFF");                                       // the clock: 3pm → 4pm
+  const a=t*Math.PI*2;for(let k=0;k<6;k++)px(196+Math.round(Math.sin(a)*k),24-Math.round(Math.cos(a)*k),1,1,"#2B2320");
+  for(let k=0;k<4;k++)px(196+Math.round(Math.sin(Math.PI/2+t*.52)*k),24-Math.round(Math.cos(Math.PI/2+t*.52)*k),1,1,"#C8402F");
+  sprite(GIRL,PAL.boss,34,FLOOR-22,false);                                                     // the boss talks…
+  const w=["BLA BLA","SYNERGY","BLA BLA.","Q4 KPI","BLA..."][Math.floor(t*7)%5];
+  if(!after){px(42,70,w.length*4+6,11,"#2B2320");px(43,71,w.length*4+4,9,"#FFFFFF");px(43,81,3,3,"#FFFFFF");txt(w,46,73,"#2B2320")}
+  sprite(GUY,PAL.bence,104,FLOOR-22,false);sprite(GIRL,PAL.lili,134,FLOOR-22,false);           // …everyone listens
+  const droop=t>.45?1+step(1):0;sprite(PMAP,pp,176,FLOOR-PMAP.length+droop,true);            // you, slowly sinking
+  px(92,101,120,4,"#8C5A3C");px(92,101,120,1,"#A8714F");px(96,105,4,7,"#6A4C38");px(204,105,4,7,"#6A4C38");   // the table
+  px(150,99,8,2,"#F4F4F4");px(118,99,6,2,"#F4F4F4");                                              // notes nobody reads
+  if(t>.6&&!after&&step(2))txt("Z",188,82,"#9C8FB5");
+}
+function cRush(t){                 // "I'll manage both" — it never works
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#DCE2EC");floor("#9A928C","#827767");
+  px(10,40,60,72,"#F4F4F4");txt("DOCTOR",20,50,"#C8402F");px(184,40,50,72,"#9FB3C8");txt("MEETING",186,50,"#2B2320");
+  const ph=(t*3)%1,right=ph<.5,x=right?40+ph*2*160:200-(ph-.5)*2*160;
+  sprite(step(12)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,!right);
+  const m=15*60+Math.round(t*75),time=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  txt(time,96,10,t>.5?"#C8402F":"#2B2320",2);
+}
+function cSofa(t){                 // a quiet night in with your partner
+  const pp=playerPal(),pa=partner();S.f.phoneLR=false;living();
+  sprite(PMAP.slice(0,16),pp,62,FLOOR-36,false);sprite(pa.m.slice(0,16),pa.p,80,FLOOR-36,true);
+  ctx.fillStyle=`rgba(154,200,255,${.06+.04*step(2)})`;ctx.fillRect(0,0,W,H);
+  if(t>.5)sprite(HEART,{h:"#FF4F7B"},71,FLOOR-48-Math.round((t-.5)*10),false);
+}
+function cCorner(t){                // walking the stranger to the corner
+  const pp=playerPal();street();
+  px(214,FLOOR-2,26,H-FLOOR+2,"#9A928C");for(let y=FLOOR+1;y<H;y+=5)px(218,y,20,2,"#F3EAF7");   // the crossing
+  px(212,40,3,72,"#3A3A3A");px(200,40,26,8,"#4E9A5B");txt("POSTA",201,42,"#FFFFFF");
+  const x=Math.min(196,120+t*130),walking=x<196;
+  sprite(walking&&step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+  const sx=walking?x+16:Math.min(222,212+Math.max(0,t-.6)*40);   // he steps onto the crossing, but stays in the picture
+  sprite(GUY,PAL.guest2,sx,FLOOR-22+(walking||t>.75?step(8):0),false);
+  if(!walking&&t<.8){px(x+6,FLOOR-14,6,1,pp.s)}            // you point the way
+}
+function cDeliver(t){               // carrying Réka's coffee to her desk
+  const pp=playerPal();office();
+  sprite(GIRL,PAL.reka,196,FLOOR-22,true);
+  const x=Math.min(170,20+t*190),walking=x<170;
+  sprite(walking&&step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+  if(walking){px(x+6,FLOOR-14,5,5,"#FFFFFF");if(step(3))px(x+7,FLOOR-18,1,3,"#FFFFFF")}
+  else{px(190,88,5,4,"#FFFFFF");px(195,89,1,2,"#FFFFFF")}
+}
+function cShop(t){                  // the corner shop: milk, then out the door, home
+  const pp=playerPal();
+  if(t<.5){
+    px(0,0,W,FLOOR,"#EDE6D6");floor("#B8AFA0","#A0978A");
+    px(20,30,90,70,"#D9CDB4");for(let r=0;r<4;r++){px(20,40+r*16,90,2,"#A0673F");for(let i=0;i<9;i++)px(24+i*10,32+r*16,6,7,["#C8402F","#E9B04F","#4E9A5B","#5B7FA8"][(i+r)%4])}
+    px(140,40,44,60,"#BDE6F7");px(140,40,44,2,"#9AA3AE");for(let i=0;i<4;i++){px(146+i*9,52,6,12,"#FFFFFF");px(146+i*9,52,6,2,"#5B7FA8")}
+    px(196,84,38,28,"#8C6A4F");sprite(GUY,PAL.guest1,215,FLOOR-22-6,true);
+    const x=Math.min(176,60+t*2*230);sprite(x<176&&step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+    if(t>.32){px(x+6,FLOOR-14,5,8,"#FFFFFF");px(x+6,FLOOR-14,5,2,"#5B7FA8")}
+  }else{
+    street();ctx.fillStyle="rgba(255,120,80,.16)";ctx.fillRect(0,0,W,H);ctx.fillStyle="rgba(60,30,110,.18)";ctx.fillRect(0,0,W,H);
+    const x=200-(t-.5)*2*190;sprite(step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,true);
+    px(x-12,FLOOR-11,6,7,"#F7F1E6");px(x-11,FLOOR-9,4,3,"#5B7FA8");
+  }
+}
+function pizzaRoom(){               // the pizza place at night, inside
+  px(0,0,W,FLOOR,"#2E2130");for(let x=0;x<W;x+=12)px(x,0,1,FLOOR,"#352638");floor("#3A2A24","#2C1F1A");
+  for(let i=0;i<14;i++){px(i*18,10+(i%2)*3,1,6,"#5A4E66");px(i*18-1,16+(i%2)*3,3,3,step(2)===(i%2)?"#FFD25E":"#E9A050")}
+  windowF(18,30,40,32,(x,y,w,h)=>{px(x,y,w,h,"#1B1838");px(x+6,y+6,1,1,"#FFF");px(x+28,y+12,1,1,"#FFF");px(x+16,y+20,8,4,"#3A3350")});
+  px(84,26,56,14,"#1D1830");txt("PIZZA",98,30,"#FF4F7B");
+  ctx.fillStyle="rgba(255,190,110,.10)";ctx.fillRect(0,0,W,H);
+}
+function cPizzaIn(t){               // pizza with friends — inside, at night
+  const pp=playerPal();pizzaRoom();
+  sprite(PMAP,pp,136,FLOOR-PMAP.length,false);
+  sprite(GIRL,PAL.dori,164,FLOOR-22+step(4),true);sprite(GUY,PAL.bence,188,FLOOR-22,true);sprite(GIRL,PAL.lili,210,FLOOR-22+step(3),true);
+  px(124,92,100,4,"#8C6A4F");px(130,96,3,16,"#6E5440");px(216,96,3,16,"#6E5440");
+  px(156,90,40,2,"#F7F1E6");
+  const left=Math.ceil(8*(1-t));for(let i=0;i<8;i++)if(i<left){px(158+i*4.5,87,4,3,"#E9B04F");px(159+i*4.5,88,1,1,"#C8402F")}
+  px(141,FLOOR-PMAP.length+8-step(4)*2,4,2,"#E9B04F");
+  ctx.fillStyle="rgba(10,8,30,.18)";ctx.fillRect(0,0,W,H);
+}
+function cRushHome(t){              // pizza → home, as fast as you can
+  const pp=playerPal();street();ctx.fillStyle="rgba(15,12,45,.62)";ctx.fillRect(0,0,W,H);
+  for(let i=0;i<4;i++)px(20+i*60,30,6,6,"#FFE7A0");
+  txt("PIZZA",180,22,"#FF4F7B");txt("HOME",12,22,"#FFD25E");
+  const x=210-t*190;sprite(step(14)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,true);
+  if(step(6)){px(x+8,FLOOR-PMAP.length+2,1,2,"#9AE6FF");px(x+10,FLOOR-PMAP.length+5,1,2,"#9AE6FF")}
+  const m=20*60+40+Math.round(t*25),time=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  txt(time,96,10,"#FF4F7B",2);
+}
+function cSofaPhone(t){             // the movie — and the phone
+  const pp=playerPal(),pa=partner();S.f.phoneLR=false;living();
+  ctx.fillStyle="rgba(20,16,50,.45)";ctx.fillRect(0,0,W,H);
+  sprite(PMAP.slice(0,16),pp,62,FLOOR-36,false);sprite(pa.m.slice(0,16),pa.p,80,FLOOR-36,true);
+  ctx.fillStyle=`rgba(154,200,255,${.08+.05*step(2)})`;ctx.fillRect(0,0,W,H);
+  px(64,FLOOR-24,4,5,"#2B2320");px(65,FLOOR-23,2,3,step(3)?"#9AE6FF":"#BDF2FF");ctx.fillStyle="rgba(154,230,255,.25)";ctx.fillRect(58,FLOOR-32,14,12);
+}
+function cCat(t){                  // walking in backwards, humming Mozart. Cirmos couldn't care less.
+  const pp=playerPal();stairs(true);
+  const x=150-t*40;
+  sprite(step(4)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,false);
+  if(step(2)){px(x-10,FLOOR-PMAP.length-8,2,4,"#FFD25E");px(x-9,FLOOR-PMAP.length-9,3,1,"#FFD25E")}
+  sprite(CAT,CATPAL,124,FLOOR-7,true);
+  if(t>.6){px(118,FLOOR-20,14,9,"#FFFFFF");txt("...",120,FLOOR-18,"#2B2320")}
+}
+function cCry(t){                  // the end of a day of yes
+  const pp=playerPal();bedroom(true);
+  sprite(PMAP.slice(0,16),pp,40,FLOOR-36,false);
+  for(let i=0;i<3;i++){const ty=(FLOOR-28)+((t*60+i*7)%14);px(37,ty,1,2,"#9AE6FF");px(44,ty+3,1,2,"#9AE6FF")}
+}
+function cScroll(t){               // somewhere in between: awake, scrolling
+  const pp=playerPal();bedroom(true);
+  sprite(PMAP.slice(0,12),pp,38,86,false);
+  if(S.f.tear){const x0=38-Math.floor(PMAP[0].length/2),er=PMAP.findIndex(r=>r.includes("e")),ex=x0+PMAP[er].indexOf("e"),d=Math.min(2,(tNow-S.f.tear)*.8);
+    px(ex-1,86+er+1+Math.floor(d),1,2,"#9AE6FF")}                                        // one teardrop
+  ctx.fillStyle="rgba(154,230,255,.22)";ctx.fillRect(36,72,30,22);
+  px(48,78,8,10,"#2B2320");px(49,79,6,7,step(1)?"#9AE6FF":"#8FD8F0");px(51,80,3,1,"#FF4F7B");
+  const m=23*60+20+Math.round(t*70),time=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  txt(time,176,10,"#FFD25E",2);
+}
+
+/* =========================================================
+   SCENES — one day
+   ========================================================= */
+const think=(text,from="YOU")=>say("VOICE",text,from);
+// a line that moves on by itself after it has been read (a click still skips it)
+function sayAuto(name,text,hold=1500){const p=say(name,text),r=dlg.resolve;
+  (function chk(){if(dlg.resolve!==r)return;if(dlg.typing)return setTimeout(chk,60);setTimeout(()=>{if(dlg.resolve===r)advance()},hold)})();return p}   // the inner voice, as a thought bubble
+
+// 07:00 — waking up next to your partner. They get up first and make the coffee.
+async function sWake(){
+  S.f.thAt={x:32,y:78};S.f.alarm=tNow;
+  const ring=setInterval(()=>{[0,120].forEach(ms=>setTimeout(()=>blip(880,.06,"square",.03),ms))},520);
+  await sayAuto(null,"07:00. The alarm.",900);
+  clearInterval(ring);S.f.alarm=0;
+  await say(PARTNER,"Mmh… five more minutes…");
+  await think("Five more minutes. Just us.");
+  S.f.kiss=tNow;blip(660,.08,"sine",.04);
+  await say(PARTNER,"Okay, okay. I'll make the coffee ☕");
+  S.f.partnerBed=false;S.f.paWalk=tNow;await wait(2700);
+  await sayAuto(null,"You stretch. Okay. Up.",900);
+  S.f.inBed=false;S.f.hidePlayer=false;S.f.thAt=null;player.x=44;player.face=1;
+}
+// 07:05 — the note on the wall
 async function introNote(){
   await say(null,"A sticky note on the wall. You wrote it last night, half asleep.");
   await showNote(false);
-  await say("YOU","Okay. Today is about me.");
+  await think("Okay. Today is a little bit about me.");
   S.f.morningPhone=tNow;
-  [0,140,700,840,1400,1540].forEach(ms=>setTimeout(()=>blip(150,.07,"square",.05),ms));   // bzz bzz
+  [0,140,700,840].forEach(ms=>setTimeout(()=>blip(150,.07,"square",.05),ms));
   await say(null,"Your phone lights up. It's going to be a busy day.");
-  await say(null,"GOAL: make everyone happy ♥");
+  await say(null,"You put on your favourite outfit. You post it to your story.");
+  await phoneOn("YOUR STORY");
+  S.f.morningPhone=0;                         // picked up: the buzzing stops
+  phoneStory();
+  await storyViews(12);
+  await wait(1400);
+  phoneOff();
+  await say(null,"12 views. 0 reactions.");
+  await think("…is it too much?","FOLLOWERS");
+  const y=await pick([
+    {id:"change",t:"Change into the beige one.",k:"please",lose:["yellow","12 views, 0 reactions"]},
+    {id:"keep",t:"I like it. I'm wearing it.",k:"self"}]);
+  if(y==="change"){const safe=safeShirt();S.f.beigeBg=()=>bedroom(false);S.f.from=S.shirt;S.f.to=safe.c;await cutscene(cBeige,"You change into the "+safe.name+" one.",3000,{px:{x:150}});S.shirt=safe.c}
   S.f.morningPhone=0;
+  $("banner").classList.add("on");blip(660,.08,"square",.04);setTimeout(()=>blip(880,.12,"square",.04),140);
+  await wait(3000);$("banner").classList.remove("on");await wait(500);
 }
+// 07:30 — kitchen: a HINT. It just happens when you walk in.
+async function sDishes(){
+  await sayAuto(PARTNER,"Ugh. The dishes again…",1100);
+  await sayAuto(null,"Your partner doesn't ask. Just sighs at the sink.",1300);
+  await think("My partner is probably waiting for me…",PARTNER);
+  const c=await pick([
+    {id:"do",t:"I'll do them!",k:"please",unasked:true},
+    {id:"quiet",t:"…",k:"silent"},
+    {id:"help",t:"Can I help with anything?",k:"please",unasked:true}],null,44);
+  if(c==="do"){await cutscene(cDishes,"You do the dishes.",3800,{px:{x:38}});await say(PARTNER,"Oh! You didn't have to. Thanks ♥")}
+  else if(c==="help"){await say(PARTNER,"Oh — sure! Could you do the pans? And take the bins out?");await cutscene(cDishes,"Pans. Bins. The other pans.",3800,{px:{x:38}})}
+  else{S.f.dishes=false;await say(null,"Your partner finishes the dishes, humming. Nothing happens.")}
+  S.f.kitchenPhone=true;
+}
+// 07:35 — Mum calls (honest option · the echo source)
 async function sMum(){
-  await say("MUM","Morning, sweetie! There you are.");
-  await say("MUM","Could you drive me to the doctor at 8? The bus with my knee… you know.");
-  if(await decide(0,["Sure, I'll drive you!","I was actually going to go for a run…"],150)){
-    S.f.shoes=false;await say("MUM","What would I do without you! ♥");await cutscene(cDrive,"You drive Mum to the doctor.");
-  }else{await say("MUM","Oh. No, no, it's fine. I'll manage. With my knee.");await cutscene(cRun,"You go for your run. It's lovely. Mostly.")}
+  S.f.kitchenPhone=false;await phoneOn("MUM ♥","call");
+  await say("MUM","Morning, sweetie! Just checking in. Are you eating breakfast?");
+  await say("MUM","And don't forget Sunday lunch at Aunt Kati's. You always handle everything.");
+  await think("Mum would be happy if I sounded happy.","MUM");
+  const c=await pick([
+    {id:"fine",t:"All good, Mum! Don't worry about me ♥",k:"please"},
+    {id:"honest",t:"Honestly? I've been a bit tired lately.",k:"honest"},
+    {id:"short",t:"Can I call you back later?",k:"self"}]);
+  if(c==="honest"){await say("MUM","Oh, sweetie… what's going on with you? Talk to me.");await say(null,"You talk for a few minutes. It helps, a little.")}
+  else if(c==="fine")await say("MUM",pickedGender==="boy"?"That's my boy. Love you!":pickedGender==="girl"?"That's my girl. Love you!":"That's my kid. Love you!");
+  else await say("MUM","Of course! Love you.");
+  phoneOff();
 }
+// 08:30 — the stairwell: Cirmos comes to say good morning
+async function sCatHello(){
+  S.f.catT=tNow;await wait(1600);
+  S.f.meow=tNow;[0,180].forEach(ms=>setTimeout(()=>blip(ms?700:900,.09,"sine",.05),ms));
+  await sayAuto(null,"Cirmos, Gizi néni's cat, runs over to say good morning.",1200);
+}
+async function sGreetCat(){
+  await say("YOU","Good morning, Cirmos!");
+  S.f.purr=tNow;blip(120,.3,"triangle",.04);
+  await sayAuto(null,"Cirmos purrs, then trots back to Gizi néni.",1000);
+  S.f.catBack=tNow;S.f.catHi=true;
+}
+// 08:30 — the stairwell: Gizi néni, cookies (the hidden debt) + the Mozart rule
+async function sGiziMorning(){
+  await say("GIZI NÉNI","Good morning, dear! I baked. Here — for you.");
+  await say(null,"A whole tin of cookies. You didn't ask for them.");
+  const c=await pick([
+    {id:"take",t:"Oh, thank you so much!",k:"please"},
+    {id:"guilty",t:"Oh no, you really shouldn't have…",k:"please"},
+    {id:"no",t:"Thank you, but not today.",k:"self"}],null,120);
+  if(c!=="no"){S.debt=true;await say("GIZI NÉNI","Enjoy them, dear.")}
+  else await say("GIZI NÉNI","Oh! Well. Suit yourself.");
+  await say("GIZI NÉNI","And one more thing. Cirmos only eats to classical music now.");
+  await say("GIZI NÉNI","So if you ever come over, hum a little Mozart. It's important.");
+  const r=await pick([
+    {id:"yes",t:"Of course!",k:"please"},
+    {id:"um",t:"Ummm… okay?",k:"please"},
+    {id:"ign",t:"Have a nice day, Gizi néni!",k:"self"}],null,120);
+  if(r==="ign")await say(null,"She doesn't seem to notice. Cirmos doesn't either.");
+}
+// 08:50 — the tram (connecting): the family chat (a hint) + a text from your partner
+async function sTram(){
+  await wait(600);
+  await think("I've got this. Everyone's counting on me.","MUM");
+  await phoneOn("FAMILY ♥ 14");
+  await say("AUNT KATI","Sunday lunch at ours!! 🥰 Who's bringing the cake?");
+  await say(null,"Mum is typing… Marci is typing… Nobody sends anything.");
+  const c=await pick([
+    {id:"me",t:"I'll bring the cake!",k:"please",unasked:true,people:14},
+    {id:"help",t:"Can I help with anything?",k:"please",unasked:true},
+    {id:"quiet",t:"…",k:"silent"}]);
+  if(c==="quiet")await say("COUSIN MARCI","I'll get one from the bakery 👍");
+  else if(c==="help")await say("AUNT KATI","Oh, you angel! The cake AND some salads? 🥰");
+  else await say(null,"♥ 11 people reacted to your message.");
+  await phoneOn(PARTNER);
+  await say(PARTNER,"miss you already 😘 good luck today");
+  phoneOff();
+  // a hint: nobody asks for your seat
+  S.f.ladyT=tNow;await wait(2900);
+  await say(null,"An older woman gets on with two heavy bags.");
+  await say(null,"She stands next to your seat. She looks at it. She doesn't say anything.");
+  await think("Should I…?","OLD LADY");
+  const s2=await pick([
+    {id:"stand",t:"Stand up: \"Please, sit down!\"",k:"please",unasked:true},
+    {id:"quiet",t:"…",k:"silent"},
+    {id:"stay",t:"Stay seated. It's a long day.",k:"self"}],null,172);
+  if(s2==="stand"){S.f.seated=false;player.x=150;player.face=1;S.f.ladySit=true;
+    await say("OLD LADY","Oh! Thank you, dear. I'm only going one stop, though.")}
+  else{await wait(300);S.f.ladyOff=tNow;await say(null,"She gets off at the next stop.")}
+  if(S.f.seated){await wait(300);S.f.seated=false;player.x=214;await sayAuto(null,"Your stop.",900)}
+}
+// 09:10 — the street: passing the grill (your own wish) · a stranger (overshoot)
+async function sGrill(){
+  await say(null,"The grill place. It smells incredible.");
+  await think("A good steak for lunch today… yes.");
+}
+async function sStranger(){
+  S.f.strTalk=true;
+  await say("STRANGER","Excuse me — do you know where the post office is?");
+  const c=await pick([
+    {id:"point",t:"Sure — two streets down, on the left.",k:"self"},
+    {id:"corner",t:"I'll walk you to the corner!",k:"please",unasked:true},
+    {id:"all",t:"Come, I'll take you all the way there!",k:"please",unasked:2}],null,200);
+  if(c==="all"){await cutscene(cWalk,"It's twenty minutes the other way.",3800,{after:{draw:()=>cWalk(1),at:{x:150,y:FLOOR-PMAP.length-3}}});
+    await say("STRANGER","Oh… thank you. I could've used my phone, but… thanks!");S.f.skipWalk=true}
+  else if(c==="corner"){await cutscene(cCorner,"You walk him to the corner.",3400,{after:{draw:()=>cCorner(.62),at:{x:196,y:FLOOR-PMAP.length-3}}});
+    await say("STRANGER","Thanks! I would've found it, but that's nice.");S.f.skipWalk=true}
+  else await say("STRANGER","Thanks!");
+}
+// 11:00 — the office: a direct request (+ the yellow top)
 async function sBoss(){
   await say("BOSS","Hey! Got a sec?");
-  await say("BOSS","Could you take over the slides for tomorrow? You're just SO good at this.");
-  if(await decide(1,["Of course, leave it to me!","I'm finally doing my own project today…"],150)){
-    S.f.pile=true;await say("BOSS","Legend. Knew I could count on you.");await cutscene(cPresent,"Next morning, you present his slides. They love it.",5200);
-  }else await say("BOSS","Right. Sure. I'll ask someone who's more of a team player.");
+  await say("BOSS","Could you present our slides today? You're just SO good at this.");
+  await think("One more hour of work. I can do it.","BOSS");
+  const c=await pick([
+    {id:"yes",t:"Of course, leave it to me!",k:"please",lose:["project","the boss's slides"]},
+    {id:"no",t:"Today I'm finally doing my own project.",k:"self"}]);
+  if(c==="yes"){
+    S.f.pile=true;await say("BOSS","Legend. Knew I could count on you.");
+    await cutscene(cPresent,"You present her slides. They love it.",4600);
+  }else await say("BOSS","Right. Sure. I'll ask someone who's a bit more of a team player, then.");
+  S.f.crackOk=true;
+  await maybeCrack();
+  await cutscene(cWork,c==="yes"?"Back at your desk. Her slides, then your emails.":"Back at your desk. Your own project, finally.",3800,{px:{x:40}});
+  await think("Lunchtime, finally. Going with the others, as usual.");
 }
+// 12:30 — in front of the office: together to the grill
+async function sMeet(){
+  await say("DÓRI","There you are! Grill, as always?");
+  await say("BENCE","As always.");
+  await cutscene(cGroupWalk,"You walk over to the grill together.",3600,{black:true});
+}
+// 12:45 — the grill, top view: the waiter, the order, the food
 async function sLunch(){
-  await say("DÓRI","Finally! Pizza place again?");
-  await say("BENCE","I could do pizza.");
-  await say("LILI","idc honestly. What do YOU want?");
-  if(await decide(2,["Whatever you guys want!","…ramen?"],168)){
-    S.f.ramenOn=false;await say("DÓRI","Pizza it is!! You're so easy-going, I love that.");await cutscene(cPizza,"Pizza again. It's fine. It's good, actually.");
-  }else{await say("BENCE","Ramen? Again with the ramen…");await say("LILI","Fine. But I'm not sharing.");await cutscene(cRamen,"Ramen. Exactly what you wanted.")}
+  await say(null,"Your usual table.");
+  await cutscene(cWaiter,"The waiter comes over.",1800);
+  S.f.waiter=true;
+  await say("DÓRI","Salad for me.");
+  await say("BENCE","Same. Salad.");
+  await say("LILI","Salad, thanks!");
+  await say(null,"The waiter turns to you.");
+  await think("What will they think?","LILI");
+  const c=await pick([
+    {id:"steak",t:"The steak, please.",k:"self"},
+    {id:"want",t:"Salad for me too — I actually feel like it.",k:"self"},
+    {id:"fit",t:"Salad for me too — don't want to stand out.",k:"please",lose:["steak","'salad for me too'"],people:3},
+    {id:"any",t:"Whatever you're all having!",k:"please",unasked:true,lose:["steak","'whatever you're all having'"],people:3}]);
+  S.f.lunch=c==="steak"?"steak":"salad";
+  if(c==="steak")await say("BENCE","Ooh, brave!");
+  S.f.waiter=false;
+  await cutscene(cFood,c==="steak"?"The food arrives.":"The food arrives. Four plates. Which one is yours?",3800);
+  S.f.food=true;
+  if(c==="fit"||c==="any")await think("…I wanted the steak though.");
+  await say("LILI","Oh no… I left my card at the office 🙈");
+  await think("She's looking at me.","LILI");
+  const p=await pick([
+    {id:"treat",t:"I've got it — my treat!",k:"please",unasked:true},
+    {id:"spot",t:"I can spot you. Pay me back later?",k:"self"},
+    {id:"quiet",t:"…",k:"silent"}]);
+  if(p==="treat"){await say("LILI","Aww, you're the best! 🥰");await say("DÓRI","Ooh, are you paying for all of us today? 😄")}
+  else if(p==="spot")await say("LILI","Yes please! I'll send it tonight 🙏");
+  else await say("BENCE","I've got you, Lili.");
 }
-async function sReka(){
-  await say("RÉKA","Oh thank god, it's you. Do you have a sec?");
-  await say("RÉKA","I just need to vent. Five minutes. Max.");
-  if(await decide(3,["Of course, tell me everything","I'm actually on my break…"],160)){
-    await cutscene(cReka,"Five minutes turn into forty.",4200);
-    S.f.coffeeHot=false;
-    await say("RÉKA","Anyway. Sorry. Thank you. You're the only one who actually listens.");
-  }else{await say("RÉKA","Oh. Sure. Sorry for bothering you.");await say(null,"She doesn't look at you for the rest of the afternoon.")}
+// 13:40 — back to the office (connecting): a hint from your partner
+async function sBack(){
+  await wait(600);
+  await think("Back to work. One more hour won't hurt.","BOSS");
+  await phoneOn(PARTNER);
+  await say(PARTNER,"we're out of milk… 🥛");
+  const c=await pick([
+    {id:"milk",t:"I'll grab some on the way home!",k:"please",unasked:true},
+    {id:"quiet",t:"…",k:"silent"},
+    {id:"more",t:"Anything else you need? I'll do a shop!",k:"please",unasked:2}]);
+  if(c==="quiet")await say(PARTNER,"nvm, got some at the corner shop 👍");
+  else if(c==="more"){S.f.milk=true;await say(PARTNER,"just milk, thank you 🥛")}
+  else{S.f.milk=true;await say(PARTNER,"you're the best ♥")}
+  phoneOff();
 }
-async function sFamily(){
-  await say(null,"Family group chat · 14 members · 37 new messages");
-  await say("AUNT KATI","SUNDAY LUNCH at ours!! Everyone's coming 🥰");
-  await say("COUSIN MARCI","also can someone help me move on saturday? just a few boxes");
-  await say("MUM","You're free this weekend, aren't you sweetie?");
-  if(await decide(4,["I'll be there! Both days!","Keep the weekend for yourself"],80)){
-    S.f.weekendFree=false;await say("AUNT KATI","🥰🥰🥰 that's my favourite!!");await say(null,"♥ 11 people reacted to your message.");
-  }else{await say(null,"Aunt Kati is typing…");await say("AUNT KATI","We'll save you a plate. If you ever come.")}
+// 14:00 — office kitchen: make your coffee → Réka walks in → the polite offer
+async function sMakeCoffee(){
+  await cutscene(cMakeCoffee,"You make yourself a coffee.",2600,{same:true,px:{x:82,face:-1}});
+  S.f.myCoffee=true;S.f.rekaIn=tNow;
 }
-async function sDoriInvite(){
-  await say(null,"Your phone buzzes again. Dóri.");
-  await say("DÓRI","TONIGHT!!! my birthday party 🎂🎉");
-  await say("DÓRI","you HAVE to come. it's literally my BIRTHDAY.");
-  await say("DÓRI","if you're not there I'll be sad the whole year 😭 no pressure lol");
-  await say(null,"You were really looking forward to a quiet night on the sofa.");
-  S.f.phoneLR=false;
-  if(await decide(5,["Of course I'm coming! 🎉","Sorry… I need a night in"],81)){
-    await say("DÓRI","YAAAY!! wear something cute!!");
-  }else{
-    await say("DÓRI","…wow. ok. on my birthday.");
-    await say(null,"You stay in. The sofa is perfect. Your phone keeps lighting up.");
-    room.targets.find(t=>t.id==="mirror").done=true;     // no party → no outfit scene
-  }
+async function sCoffee(){
+  await say("RÉKA","Mmm, that smells good.");
+  const c=await pick([
+    {id:"offer",t:"Want one too?",k:"please",unasked:true},
+    {id:"hi",t:"Hi Réka!",k:"self"}],null,160);
+  if(c==="offer"){
+    await think("(She'll say no.)");
+    await say("RÉKA","Oh! Yes please! Oat milk, extra hot — and could you bring it to my desk?");
+    S.f.rekaOut=tNow;idlePanel("&nbsp;");await wait(1900);      // she walks out
+    await think("See? I'm so thoughtful.","RÉKA");
+    await cutscene(cMakeCoffee,"A second coffee. Oat milk, extra hot.",2400,{px:{x:82,face:-1}});
+    await cutscene(cDeliver,"You carry it to her desk.",3000,{after:{draw:()=>cDeliver(1),at:{x:150,y:FLOOR-PMAP.length-3}}});
+    await say("RÉKA","Thank youuu. Ugh — can I just vent for a sec? This day…");
+    S.f.rekaBg=office;await cutscene(cReka,"Twenty minutes of Réka's bad day.",4800,{same:true,after:{draw:()=>{S.f.rekaBg=office;cReka(1)}}});   // stay at her desk until the next scene fades in
+    S.f.rekaBg=null;S.f.coffeeHot=false;await cutscene(t=>cSip(t,true),"Back in the kitchen. Your coffee has gone cold.",3400,{px:{x:82,face:-1}});
+  }else{await say("RÉKA","Hi! Enjoy your coffee.");await cutscene(t=>cSip(t,false),"Your coffee. Still hot.",3400,{px:{x:82,face:-1}})}
+  await conflict1();
 }
-async function sMirror(){
-  await say(null,"Dóri's party tonight. You hold up the yellow top. Your favourite.");
-  await say("MUM","Don't wear anything too loud tonight, okay?");
-  await say("DÓRI","dress up!! but not TOO much lol");
-  if(await decide(6,["Wear the beige one. Safe. Fine.","Wear the yellow one anyway"],176)){
-    await cutscene(cBeige,"You change into the beige one.",3200);S.shirt="#D8C3A5";await say(null,"Nobody will mind it. Probably.");
-  }else{await say(null,"You feel great in it.");await say("MUM","…interesting choice.")}
+// 14:30 — conflict 1: family vs work (the "both" trap)
+async function conflict1(){
+  await phoneOn("MUM ♥");
+  await say("MUM","Sweetie, could you take Grandma to the doctor at 3? My knee…");
+  await phoneOn("WORK 💼");
+  await say("BOSS","Moved the meeting to 3pm — see you there!");
+  phoneOff();
+  const c=await pick([
+    {id:"grandma",t:"Take Grandma to the doctor",k:"please"},
+    {id:"meeting",t:"Go to the meeting",k:"please"},
+    {id:"both",t:"I'll manage both!",k:"please",people:2}],"Both at 3pm.");
+  if(c==="both"){S.yes++;S.tired++;S.lk=(S.lk||0)+tmult();await cutscene(cRush,"Doctor. Meeting. Doctor. Late. Late.",4200);
+    await say("MUM","You were in such a rush, sweetie…");await say("BOSS","You missed the first half. Again.")}
+  else if(c==="grandma"){await cutscene(cDrive,"You drive Grandma to the doctor.");await say("BOSS","Fine. We'll manage without you.")}
+  else{await say("MUM","Okay. I'll ask your cousin. Again.");
+    await cutscene(cMeeting,"The 3pm meeting. It takes an hour.",4600,{after:{draw:()=>cMeeting(1,true),at:{x:176,y:FLOOR-PMAP.length-3}}});
+    S.f.skipWalk=true;                       // from the meeting room straight on to the afternoon
+    await say("BOSS","Great. So… let's circle back on this next week.");
+    await think("A whole hour. Nobody even asked me anything.","BOSS");
+    await think("I could've just taken Grandma.","MUM")}
+  await maybeCrack();
 }
-async function sParty(){
-  await say("DÓRI","PHOTO! Photo! Post it, I wanna repost!");
-  await say(null,"In the photo you look… like you. A bit tired. Freckles. Real.");
-  await say("DÓRI","omg use the glow filter, literally everyone uses it");
-  if(await decide(7,["Smooth it till it's perfect","Post it as it is"],150)){
-    await cutscene(cPhoto,"Smooth. Smoother. Perfect.");
-    await say(null,"♥ 1,284 likes. 'flawless 😍' from someone you've never met.");
-  }else await say(null,"41 likes. Mum commented: 'lovely ♥'");
+// 15:30 — the office: a HINT (a headache) — it just happens. Then the group poll.
+async function sHeadache(){
+  await wait(500);
+  if(S.tired>=4)await say("BENCE","Are you okay? You look really tired.");
+  await say("BENCE","Ugh, my head is killing me…");
+  const c=await pick([
+    {id:"aw",t:"Oh no — feel better!",k:"self"},
+    {id:"pill",t:"Want a painkiller?",k:"please"},
+    {id:"run",t:"I'll run to the pharmacy for you!",k:"please",unasked:true},
+    {id:"all",t:"Pharmacy, tea, and I'll take your calls today!",k:"please",unasked:3}],null,150);
+  if(c==="all"||c==="run"){await cutscene(cPharmacy,"Three kinds of painkillers. Tea. His calls.",4000,{same:true,px:{x:128,face:1}});await say("BENCE","Oh… wow. You really didn't have to. It's just a headache.")}
+  else if(c==="pill")await say("BENCE","Thanks, that's perfect.");
+  else await say("BENCE","Thanks. It'll pass.");
+  await groupPoll();
 }
-async function sNightPhone(){
-  await say("BOSS","quick q 🙏 can you look over the slides before 7?");
-  if(await decide(8,["On it! Sending in 5!","Put the phone face down"],80)){
-    await cutscene(cNight,"You open the laptop.");
-    await say(null,"You finish at 01:50. Alarm in five hours.");
-  }else await say(null,"Seen at 00:41. It can wait until tomorrow.");
+// 16:30 — the internet: social proof
+async function groupPoll(){
+  await phoneOn("MOVING 📦 · 9");
+  await say("COUSIN MARCI","Who can help me move on Saturday?");
+  await say(null,"✋ ✋ ✋ ✋   4 people already said yes.");
+  await think("Everyone else already said yes.","COUSIN MARCI");
+  const c=await pick([
+    {id:"yes",t:"✋ Me too!",k:"please",lose:["saturday","Marci's moving boxes"]},
+    {id:"no",t:"Scroll past.",k:"self"}]);
+  if(c==="yes")await say("COUSIN MARCI","LEGEND 🙏 8am sharp!");
+  phoneOff();
+  await maybeCrack();
+}
+// 17:15 — the way home (connecting)
+async function sWayHome(){
+  await wait(600);
+  await phoneOn(PARTNER);
+  await say(PARTNER,S.f.milk?"home soon? 🏠 (milk!! 🥛)":"home soon? 🏠");
+  phoneOff();
+  if(S.f.milk){await cutscene(cShop,"The corner shop. Milk. Then home.",4200,{black:true});S.f.bag=true;S.f.skipWalk=true;return}
+  await homeThought();
+}
+async function homeThought(){
+  if(S.tired>=6)await think("Just a little bit longer…","BOSS");
+  else if(S.tired>=3)await think("I did good today. Mostly.","MUM");
+  else await think("What a nice evening.");
+}
+// 17:25 — the tram home: a haircut nobody reacts to (a hint)
+async function sTramHome(){
+  await wait(600);
+  await phoneOn("FRIENDS 🍕");
+  await say("LILI","📷 new haircut!!");
+  await say(null,"Seen by 6. Nobody says anything.");
+  await think("Somebody should say something…","LILI");
+  const c=await pick([
+    {id:"quiet",t:"…",k:"silent"},
+    {id:"gush",t:"OMG it's perfect 😍 you look amazing!!",k:"please",unasked:true},
+    {id:"heart",t:"❤️",k:"self"}]);
+  if(c==="gush")await say("LILI","omg thank youuu 🥹 I was so nervous");
+  else if(c==="heart")await say("LILI","🥰");
+  else await say("DÓRI","cuuute ✨");
+  phoneOff();
+  if(S.f.bag)await homeThought();
+}
+// 17:30 — the stairwell, coming home (connecting)
+async function sStairsHome(){await wait(500);await think("Almost home.")}
+async function sHum(){
+  await say(null,"Cirmos is sitting on the stairs. Gizi néni says she likes Mozart.");
+  const c=await pick([
+    {id:"hum",t:"Hum a little Mozart for her",k:"please",people:2,unasked:true},
+    {id:"hi",t:"\"Hi, Cirmos!\"",k:"none",free:true}],null,136);
+  if(c==="hum"){S.f.humT=tNow;S.f.purr=tNow+2.2;
+    [72,76,79,76,72,74,71].forEach((n,i)=>setTimeout(()=>blip(440*Math.pow(2,(n-69)/12),.22,"triangle",.04),i*260));
+    await wait(2200);await say(null,"Cirmos stares. Then, very slowly, she purrs.")}
+  else{S.f.purr=tNow;await sayAuto(null,"Cirmos blinks at you.",900)}
+}
+// 18:00–19:30 — home: temptation, the postponed meet-up, conflict 2
+async function sEvening(){
+  S.f.phoneLR=false;await phoneOn("FRIENDS 🍕");
+  await say("DÓRI","TONIGHT! Pizza, everyone's coming!! You're coming, right??");
+  await say(null,"Tonight was your rest night.");
+  await think("I deserve some fun!","DÓRI");
+  const inv=await pick([
+    {id:"fun",t:"I'm in — I could use some fun!",k:"self",lose:["rest","pizza with friends"]},
+    {id:"guilt",t:"I'm in — don't want them to be upset.",k:"please",lose:["rest","pizza — so nobody's upset"]},
+    {id:"rest",t:"Not tonight, I'm resting.",k:"self"}]);
+  if(inv!=="rest"){phoneOff();await think("…but I have an early start tomorrow.","BOSS")}
+  await phoneOn("ZSÓFI");
+  await say("ZSÓFI","We've postponed three times now 🥲 lunch tomorrow?");
+  const meet=await pick([
+    {id:"want",t:"Yes! I've missed you.",k:"self"},
+    {id:"guilt",t:"Yes, sorry, I feel so bad…",k:"please"},
+    {id:"no",t:"Can we do next week? I mean it this time.",k:"self"}]);
+  await say("ZSÓFI",meet==="no"?"Okay. Next week. For real 🙏":"Yay!! Finally ♥");
+  phoneOff();
+  // conflict 2: partner vs friends
+  await say(PARTNER,"Hey… I thought tonight would be just us. Sofa, movie?");
+  await phoneOn("FRIENDS 🍕");await say("DÓRI","where are you?? everyone's here!!");phoneOff();
+  await think("If I say no, they won't like me.","DÓRI");
+  const c=await pick([
+    {id:"alex",t:"Stay home with my partner",k:"please"},
+    {id:"friends",t:"Go out with friends",k:"please",lose:["rest","pizza with friends"]},
+    {id:"both",t:"Both! One hour out, then home.",k:"please",people:2,lose:["rest","'one hour, then home'"]},
+    {id:"honest",t:"Honestly? I had a hard day too. Can we just rest?",k:"honest"}]);
+  if(c==="honest"){await say(PARTNER,"Oh… hey. Come here. What happened today?");await say(null,"You tell your partner. They listen.");await cutscene(cSofa,"A quiet evening. Finally.")}
+  else if(c==="alex"){await say(null,"You text Dóri: 'sorry, next time!'");await say("DÓRI","boooo 😤");await cutscene(cSofa,"Sofa. Movie. Your phone keeps lighting up.")}
+  else if(c==="friends"){await say(PARTNER,"Oh. Okay. Have fun.");S.f.paLeave=tNow;idlePanel("&nbsp;");await wait(2000);await cutscene(cPizzaIn,"Pizza with everyone. Your partner texts: 'night x'.")}
+  else{S.yes++;S.tired++;S.lk=(S.lk||0)+tmult();
+    await cutscene(cPizzaIn,"Pizza with everyone. You keep checking the time.",3200,{after:{draw:()=>cPizzaIn(.6),at:{x:136,y:FLOOR-PMAP.length-3}}});
+    await say("DÓRI","you're leaving already?? you JUST got here");stage=null;
+    await cutscene(cRushHome,"Run. Tram. Run.",2800);
+    await cutscene(cSofaPhone,"The movie. Your phone keeps buzzing.",3400,{after:{draw:()=>cSofaPhone(.5),at:{x:62,y:FLOOR-39}}});
+    await say(PARTNER,"You're back… but you were on your phone all movie.");stage=null}
+  await maybeCrack();
+  await wait(500);[0,260,520].forEach(ms=>setTimeout(()=>blip(110,.08,"square",.07),ms));
+  await say(null,"Later, around 21:30. Someone knocks on the door.");
+}
+// 21:30 — a knock: Gizi néni's favour (the cookie debt makes "no" harder) + Cirmos
+async function sKnock(){await wait(400);await say(null,"You open the door. It's Gizi néni.")}
+async function sGiziFavour(){
+  await say("GIZI NÉNI","Ah, dear. Full moon tonight, so Cirmos mustn't look you in the eye.");
+  await say("GIZI NÉNI","Could you feed her tomorrow at 6 in the morning? I'm visiting my sister.");
+  const noOpt=S.debt?{id:"no",t:"No… even though she brought cookies…",k:"self",delay:1400,small:true}:{id:"no",t:"Sorry, I can't tomorrow.",k:"self"};
+  const c=await pick([
+    {id:"yes",t:"Of course!",k:"please",lose:["sleep","feeding Cirmos at 6am"]},
+    {id:"um",t:"Ummm… okay.",k:"please",lose:["sleep","feeding Cirmos at 6am"]},
+    noOpt],null,120);
+  if(c!=="no"){S.f.fedCat=true;await say("GIZI NÉNI","Wonderful. Let me show you. Walk in backwards, please. And hum.");
+    await cutscene(cCat,"You walk in backwards, humming something like Mozart.",4200,{px:{x:110}});
+    await say(null,"Cirmos looks you straight in the eye and eats. She doesn't care about any of it.")}
+  else await say("GIZI NÉNI","Oh. Well. I'll ask the people on the third floor.");
+  await maybeCrack();
+}
+// 23:00 — your room: the last request → the ending
+async function sNight(){
+  await phoneOn("WORK 💼");
+  await say("BOSS","quick one 🙏 can you look over tomorrow's slides before 7?");
+  const c=await pick([
+    {id:"yes",t:"On it! Sending in 5!",k:"please",lose:["sleep","'quick one 🙏'"]},
+    {id:"no",t:"Put the phone face down.",k:"self"}],null,80);
+  phoneOff();
+  if(c==="yes"){await cutscene(cNight,"You open the laptop.");await say(null,"You finish at 01:50.");
+    await say(PARTNER,"…it's almost two. You said you'd sleep early tonight.");await say(PARTNER,"Night.")}
+  else await say(null,"Seen at 23:04. It can wait until tomorrow.");
   S.f.nightPhone=false;
-  await say(null,"Something crinkles in your pocket.");
-  await say(null,"today, just for me:");
-  await showNote(true);
-  await ending();
-}
-async function sNightNote(){
-  if(S.f.nightPhone){await say(null,"Later. Your phone keeps buzzing.");return false}
-  await say(null,"today, just for me:");
-  await showNote(true);
   await ending();
 }
 
-/* rooms: targets have x, indicator y, when-available, run */
-function makeRooms(){return[
-  {time:"07:00",place:"your room",spawn:44,draw:()=>bedroom(false),npcs:[],
+/* rooms: targets have x, indicator y, when-available, run.
+   auto  = runs on entering (hints, connecting moments)
+   exit  = "left" when the way out is on the left (coming home)
+   still = a fixed view (top view), moves on by itself */
+function makeRooms(){const pa=partner();return[
+  {time:"07:00",place:"your room",spawn:44,draw:()=>bedroom(false),enter:()=>{S.f.partnerBed=true;S.f.inBed=true;S.f.hidePlayer=true},auto:sWake,
+   npcs:[{m:pa.m,p:pa.p,x:20,show:()=>S.f.paWalk&&tNow-S.f.paWalk<2.6,pos:()=>20+(tNow-S.f.paWalk)*80,walk:()=>true}],
    targets:[{id:"note",x:97,iy:46,run:introNote}],gates:["note"]},
-  {time:"07:15",place:"the kitchen",spawn:12,draw:kitchen,npcs:[{m:GIRL,p:PAL.mum,x:150}],
-   targets:[{id:"mum",x:150,iy:80,run:sMum}],gates:["mum"]},
-  {time:"09:40",place:"the office",spawn:12,draw:office,npcs:[{m:GUY,p:PAL.boss,x:150,tie:1}],
+  {time:"07:30",place:"the kitchen",spawn:12,draw:kitchen,npcs:[{m:pa.m,p:pa.p,x:44}],enter:()=>{S.f.partnerBed=false},auto:sDishes,
+   targets:[{id:"mum",x:142,iy:80,when:()=>S.f.kitchenPhone,run:sMum}],gates:["mum"]},
+  {time:"08:30",place:"the stairwell",spawn:26,draw:()=>stairs(false),npcs:[{m:GIRL,p:PAL.gizi,x:120}],auto:sCatHello,
+   cat:{x:136,pos:()=>S.f.catBack?Math.min(136,46+(tNow-S.f.catBack)*50):S.f.catT?Math.max(46,136-(tNow-S.f.catT)*60):136,
+        walk:()=>(S.f.catT&&!S.f.catBack&&tNow-S.f.catT<1.5)||(S.f.catBack&&tNow-S.f.catBack<1.8),flip:()=>S.f.catBack?false:true},
+   targets:[{id:"cat",x:46,iy:94,run:sGreetCat},{id:"gizi",x:120,iy:80,when:()=>S.f.catHi,run:sGiziMorning}],gates:["cat","gizi"]},
+  {time:"08:50",place:"the tram",spawn:214,draw:()=>tram(1),enter:()=>{S.f.seated=true},auto:sTram,targets:[],gates:[],
+   npcs:[{m:GUY,p:PAL.guest1,x:96},
+         {m:GIRL,p:PAL.lady,x:172,bags:true,show:()=>S.f.ladyT&&!S.f.ladySit&&!(S.f.ladyOff&&tNow-S.f.ladyOff>1.6),
+          pos:()=>S.f.ladyOff?172-(tNow-S.f.ladyOff)*110:Math.min(172,-10+(tNow-S.f.ladyT)*70),walk:()=>S.f.ladyOff||tNow-S.f.ladyT<2.6,flip:()=>!!S.f.ladyOff}]},
+  {time:"09:10",place:"the street",spawn:12,draw:street,
+   npcs:[{m:GUY,p:PAL.guest2,x:200,pos:()=>S.f.strTalk?200:200+Math.sin(tNow*.9)*12,walk:()=>!S.f.strTalk&&Math.abs(Math.cos(tNow*.9))>.3,
+          flip:()=>S.f.strTalk?player.x<200:Math.cos(tNow*.9)<0,q:()=>!S.f.strTalk}],
+   targets:[{id:"grill",x:50,iy:64,run:sGrill},{id:"stranger",x:200,iy:80,run:sStranger}],gates:["stranger"]},
+  {time:"11:00",place:"the office",spawn:12,draw:office,npcs:[{m:GIRL,p:PAL.boss,x:150}],
    targets:[{id:"boss",x:150,iy:80,run:sBoss}],gates:["boss"]},
-  {time:"12:30",place:"lunch break",spawn:12,draw:street,npcs:[{m:GIRL,p:PAL.dori,x:168},{m:GUY,p:PAL.bence,x:186},{m:GIRL,p:PAL.lili,x:204}],
-   targets:[{id:"lunch",x:168,iy:80,run:sLunch}],gates:["lunch"]},
-  {time:"15:05",place:"office kitchen",spawn:12,draw:breakroom,npcs:[{m:GIRL,p:PAL.reka,x:160}],
-   targets:[{id:"reka",x:160,iy:80,run:sReka}],gates:["reka"]},
-  {time:"18:20",place:"home",spawn:12,draw:living,npcs:[],
-   targets:[{id:"phone",x:81,iy:76,run:sFamily},{id:"dori",x:81,iy:76,when:()=>S.result[4]!==undefined,run:sDoriInvite},{id:"mirror",x:176,iy:32,when:()=>S.result[5]===true,run:sMirror}],gates:["phone","dori","mirror"]},
-  {time:"23:05",place:"Dóri's party",spawn:12,draw:party,skip:()=>S.result[5]===false,npcs:[{m:GIRL,p:PAL.dori,x:150,phone:1},{m:GIRL,p:PAL.guest1,x:70,dance:1},{m:GUY,p:PAL.bence,x:96,dance:1},{m:GIRL,p:PAL.lili,x:178,dance:1},{m:GUY,p:PAL.guest2,x:122,dance:1}],
-   targets:[{id:"photo",x:150,iy:80,run:sParty}],gates:["photo"]},
-  {time:"00:40",place:"your room",spawn:220,face:-1,draw:()=>bedroom(true),npcs:[],noExit:true,
-   targets:[{id:"nphone",x:79,iy:80,when:()=>S.f.nightPhone,run:sNightPhone}],gates:[]},
+  {time:"12:30",place:"in front of the office",spawn:12,draw:officeFront,npcs:[{m:GIRL,p:PAL.dori,x:150},{m:GUY,p:PAL.bence,x:168},{m:GIRL,p:PAL.lili,x:186}],
+   targets:[{id:"meet",x:150,iy:80,run:sMeet,next:true}],gates:["meet"]},
+  {time:"12:45",place:"the grill",still:true,thoughtAt:{x:120,y:92},draw:()=>grillTop({waiter:S.f.waiter?190:null,food:S.f.food}),npcs:[],auto:sLunch,targets:[],gates:[]},
+  {time:"13:40",place:"back to the office",spawn:12,draw:street,npcs:[],auto:sBack,targets:[],gates:[]},
+  {time:"14:00",place:"office kitchen",spawn:12,draw:breakroom,
+   npcs:[{m:GIRL,p:PAL.reka,x:160,show:()=>S.f.rekaIn&&!(S.f.rekaOut&&tNow-S.f.rekaOut>2),
+          pos:()=>S.f.rekaOut?160+(tNow-S.f.rekaOut)*95:Math.min(160,-10+(tNow-S.f.rekaIn)*95),walk:()=>S.f.rekaOut||tNow-S.f.rekaIn<1.8}],
+   targets:[{id:"machine",x:79,iy:58,run:sMakeCoffee},{id:"reka",x:160,iy:80,when:()=>S.f.rekaIn&&tNow-S.f.rekaIn>1.8,run:sCoffee}],gates:["machine","reka"]},
+  {time:"15:30",place:"the office",spawn:12,draw:office,npcs:[{m:GUY,p:PAL.bence,x:150}],auto:sHeadache,targets:[],gates:[]},
+  {time:"17:15",place:"the way home",spawn:228,face:-1,exit:"left",draw:()=>{street();ctx.fillStyle="rgba(255,120,80,.16)";ctx.fillRect(0,0,W,H);ctx.fillStyle="rgba(60,30,110,.18)";ctx.fillRect(0,0,W,H)},npcs:[],auto:sWayHome,targets:[],gates:[]},
+  {time:"17:25",place:"the tram home",spawn:228,face:-1,exit:"left",draw:()=>tram(-1),npcs:[{m:GIRL,p:PAL.guest1,x:120}],auto:sTramHome,targets:[],gates:[]},
+  {time:"17:30",place:"the stairwell",spawn:228,face:-1,exit:"left",draw:()=>stairs(true),npcs:[],cat:{x:136,flip:()=>player.x<136},auto:sStairsHome,
+   targets:[{id:"hum",x:136,iy:94,run:sHum}],gates:[]},
+  {time:"18:00",place:"home",spawn:222,face:-1,draw:living,
+   npcs:[{m:pa.m,p:pa.p,x:60,show:()=>!(S.f.paLeave&&tNow-S.f.paLeave>1.7),pos:()=>S.f.paLeave?Math.min(138,60+(tNow-S.f.paLeave)*50):60,
+          walk:()=>S.f.paLeave&&tNow-S.f.paLeave<1.6,flip:()=>S.f.paLeave?false:player.x<60}],enter:()=>{S.f.phoneLR=true},
+   auto:async()=>{if(S.f.bag){await wait(300);S.f.bag=false;await say(PARTNER,"Milk!! My hero 🥛")}},
+   targets:[{id:"evening",x:81,iy:76,run:sEvening}],gates:["evening"]},
+  {time:"21:30",place:"the stairwell",spawn:30,exit:"left",draw:()=>stairs(true),npcs:[{m:GIRL,p:PAL.gizi,x:56}],cat:{x:136},auto:sKnock,
+   targets:[{id:"gizi3",x:56,iy:80,run:sGiziFavour}],gates:["gizi3"]},
+  {time:"23:00",place:"your room",spawn:220,face:-1,draw:()=>bedroom(true),npcs:[],noExit:true,enter:()=>{S.f.partnerBed=true},
+   targets:[{id:"nphone",x:79,iy:80,when:()=>S.f.nightPhone,run:sNight}],gates:[]},
 ]}
+
 
 /* =========================================================
    NOTE + ENDING
@@ -710,6 +1581,7 @@ function showNote(reveal){
     const paper=$("paper");paper.innerHTML="<h2>today, just for me:</h2>";
     const ol=document.createElement("ol");paper.append(ol);
     const lis=PLANS.map(p=>{const li=document.createElement("li");li.innerHTML=`<span class="t">${p.plan}</span>`;ol.append(li);return li});
+    linePaper(paper,ol);
     const ok=document.createElement("button");ok.className="ok";ok.textContent=reveal?"▶ continue":"▶ fold it, start the day";
     const finish=()=>{paper.append(ok);ok.focus();
       ok.onclick=async()=>{ok.onclick=null;noteOpen=null;
@@ -719,11 +1591,19 @@ function showNote(reveal){
     noteOpen=null;
     if(!reveal){$("overlay").classList.add("on");return finish()}
     await unfoldFromPocket();
-    PLANS.forEach((p,i)=>setTimeout(()=>{const li=lis[i];if(S.result[i]){li.classList.add("gone");const s=document.createElement("span");s.className="took";s.textContent="→ "+p.took;li.append(s);blip(200,.08,"triangle",.05)}else{li.classList.add("kept");blip(880,.08)}},700+i*520));
+    PLANS.forEach((p,i)=>setTimeout(()=>{const li=lis[i],took=S.lost[p.id];if(took){li.classList.add("gone");const s=document.createElement("span");s.className="took";s.textContent="→ "+took;li.append(s);blip(200,.08,"triangle",.05)}else{li.classList.add("kept");blip(880,.08)}},700+i*520));
     setTimeout(finish,700+PLANS.length*520+300);
   });
 }
-let noteOpen=null;
+let noteOpen=null,noteLines=null;
+// ruled lines that sit right under each line of text (the folding flaps use the same lines)
+const ruled=lh=>`repeating-linear-gradient(to bottom,transparent 0 ${lh-2}px,rgba(181,154,58,.45) ${lh-2}px ${lh-1}px,transparent ${lh-1}px ${lh}px)`;
+function linePaper(paper,ol){
+  const prev=$("overlay").classList.contains("on");if(!prev){$("overlay").style.visibility="hidden";$("overlay").classList.add("on")}
+  const lh=parseFloat(getComputedStyle(ol).lineHeight),pr=paper.getBoundingClientRect(),off=((ol.getBoundingClientRect().top-pr.top-3)%lh+lh)%lh;
+  if(!prev){$("overlay").classList.remove("on");$("overlay").style.visibility=""}
+  noteLines={lh,off};paper.style.backgroundImage=ruled(lh);paper.style.backgroundPosition=`0 ${off}px`;
+}
 function pocketPos(){                       // the pocket on the player sprite, in canvas pixels
   const row=PMAP.findIndex(r=>r.includes("p")),x0=Math.round(player.x-7),flip=player.face<0;
   return {x:x0+(flip?3:9),y:FLOOR-PMAP.length+row};
@@ -734,53 +1614,107 @@ function pocketTransform(paper){
   const dx=sr.left+(pp.x+1)*k-(pr.left+pr.width/2),dy=sr.top+(pp.y+1)*k-(pr.top+pr.height/2);
   return `translate(${dx}px,${dy}px) rotate(24deg) scale(.03,.03)`;
 }
-const FOLD=["rotate(-1.5deg) scale(1,1)","rotate(-1.5deg) scale(1,.5)","rotate(-1.5deg) scale(.5,.5)","rotate(6deg) scale(.26,.26)"];
+/* the note folds like real paper: bottom half up, then right half over, then into your pocket */
+const P3="perspective(900px) ";
+function flap(x,y,w,h,origin,top){const f=document.createElement("div");f.className="flap";
+  Object.assign(f.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",transformOrigin:origin});
+  if(noteLines&&top!=null){f.style.backgroundColor="#FFE97A";f.style.backgroundImage=ruled(noteLines.lh);f.style.backgroundPosition=`0 ${noteLines.off+3-(y-top)}px`}
+  document.body.append(f);return f}
+const anim=(el,frames,ms,ease="ease-in-out")=>el.animate(frames,{duration:ms,easing:ease,fill:"forwards"}).finished;
+function pocketScreen(){const sr=$("screen").getBoundingClientRect(),k=sr.width/W,pp=pocketPos();return {x:sr.left+(pp.x+1)*k,y:sr.top+(pp.y+1)*k}}
 async function foldIntoPocket(){
   const paper=$("paper"),ov=$("overlay");
-  paper.classList.add("folding");
-  for(let i=1;i<FOLD.length;i++){
-    blip(260+i*60,.05,"triangle",.05);
-    await paper.animate([{transform:FOLD[i-1]},{transform:FOLD[i],filter:"brightness(.9)",offset:.6},{transform:FOLD[i]}],{duration:330,easing:"ease-in-out",fill:"forwards"}).finished;
-    await wait(90);
-  }
-  const fly=pocketTransform(paper);
+  paper.style.transform="none";paper.classList.add("folding");await wait(60);
+  const r=paper.getBoundingClientRect(),hw=r.width/2,hh=r.height/2;
+  // 1. bottom half folds up over the top
+  paper.style.clipPath="inset(0 0 50% 0)";
+  const f1=flap(r.left,r.top+hh,r.width,hh,"50% 0%",r.top);blip(300,.05,"triangle",.05);
+  await anim(f1,[{transform:P3+"rotateX(0deg)"},{transform:P3+"rotateX(-90deg)",filter:"brightness(.8)",offset:.5},{transform:P3+"rotateX(-180deg)",filter:"brightness(.92)"}],520);
+  await wait(110);
+  // 2. right half folds over the left
+  f1.remove();paper.style.clipPath="inset(0 50% 50% 0)";paper.style.filter="brightness(.92)";
+  const f2=flap(r.left+hw,r.top,hw,hh,"0% 50%",r.top);f2.style.filter="brightness(.92)";blip(360,.05,"triangle",.05);
+  await anim(f2,[{transform:P3+"rotateY(0deg)"},{transform:P3+"rotateY(-90deg)",filter:"brightness(.75)",offset:.5},{transform:P3+"rotateY(-180deg)",filter:"brightness(.86)"}],480);
+  await wait(110);
+  // 3. the little folded square flies into your pocket
+  f2.remove();paper.style.visibility="hidden";
+  const sq=flap(r.left,r.top,hw,hh,"50% 50%",r.top);sq.style.filter="brightness(.86)";
+  const p=pocketScreen(),dx=p.x-(r.left+hw/2),dy=p.y-(r.top+hh/2);
   ov.animate([{background:"rgba(10,8,20,.78)"},{background:"rgba(10,8,20,0)"}],{duration:650,fill:"forwards"});
-  await paper.animate([{transform:FOLD[3]},{transform:fly}],{duration:650,easing:"cubic-bezier(.5,0,.8,.4)",fill:"forwards"}).finished;
-  S.f.noteInPocket=true;blip(180,.08,"square",.04);
-  ov.style.transition="none";ov.classList.remove("on");
-  paper.getAnimations().forEach(a=>a.cancel());ov.getAnimations().forEach(a=>a.cancel());
-  paper.classList.remove("folding");
+  await anim(sq,[{transform:"none"},{transform:`translate(${dx*.4}px,${dy*.2-30}px) rotate(12deg) scale(.5)`,offset:.45},{transform:`translate(${dx}px,${dy}px) rotate(24deg) scale(.04)`}],650,"cubic-bezier(.5,0,.8,.4)");
+  sq.remove();S.f.noteInPocket=true;blip(180,.08,"square",.04);
+  ov.style.transition="none";ov.classList.remove("on");ov.getAnimations().forEach(a=>a.cancel());
+  Object.assign(paper.style,{clipPath:"",filter:"",visibility:"",transform:""});paper.classList.remove("folding");
   requestAnimationFrame(()=>ov.style.transition="");
 }
 async function unfoldFromPocket(){
   const paper=$("paper"),ov=$("overlay");
-  paper.classList.add("folding");
-  ov.style.transition="none";ov.classList.add("on");
-  const from=pocketTransform(paper);
-  S.f.noteOut=true;
+  paper.style.transform="none";paper.classList.add("folding");paper.style.visibility="hidden";
+  ov.style.transition="none";ov.classList.add("on");S.f.noteOut=true;await wait(30);
+  const r=paper.getBoundingClientRect(),hw=r.width/2,hh=r.height/2;
+  const sq=flap(r.left,r.top,hw,hh,"50% 50%",r.top);sq.style.filter="brightness(.86)";
+  const p=pocketScreen(),dx=p.x-(r.left+hw/2),dy=p.y-(r.top+hh/2);
   ov.animate([{background:"rgba(10,8,20,0)"},{background:"rgba(10,8,20,.78)"}],{duration:650,fill:"forwards"});
-  await paper.animate([{transform:from},{transform:FOLD[3]}],{duration:650,easing:"cubic-bezier(.2,.6,.5,1)",fill:"forwards"}).finished;
-  for(let i=FOLD.length-1;i>0;i--){
-    await wait(90);blip(260+i*60,.05,"triangle",.05);
-    await paper.animate([{transform:FOLD[i]},{transform:FOLD[i-1]}],{duration:330,easing:"ease-in-out",fill:"forwards"}).finished;
-  }
-  paper.classList.remove("folding");
-  paper.getAnimations().forEach(a=>a.cancel());ov.getAnimations().forEach(a=>a.cancel());
+  await anim(sq,[{transform:`translate(${dx}px,${dy}px) rotate(24deg) scale(.04)`},{transform:"none"}],650,"cubic-bezier(.2,.6,.5,1)");
+  sq.remove();
+  // unfold: right half opens, then the bottom half
+  paper.style.visibility="";paper.style.clipPath="inset(0 50% 50% 0)";paper.style.filter="brightness(.92)";
+  const f2=flap(r.left+hw,r.top,hw,hh,"0% 50%",r.top);blip(360,.05,"triangle",.05);
+  await anim(f2,[{transform:P3+"rotateY(-180deg)",filter:"brightness(.86)"},{transform:P3+"rotateY(-90deg)",filter:"brightness(.75)",offset:.5},{transform:P3+"rotateY(0deg)",filter:"brightness(.92)"}],480);
+  f2.remove();paper.style.clipPath="inset(0 0 50% 0)";
+  const f1=flap(r.left,r.top+hh,r.width,hh,"50% 0%",r.top);blip(300,.05,"triangle",.05);
+  await anim(f1,[{transform:P3+"rotateX(-180deg)",filter:"brightness(.92)"},{transform:P3+"rotateX(-90deg)",filter:"brightness(.8)",offset:.5},{transform:P3+"rotateX(0deg)"}],520);
+  f1.remove();
+  Object.assign(paper.style,{clipPath:"",filter:"",transform:""});paper.classList.remove("folding");
+  ov.getAnimations().forEach(a=>a.cancel());
   requestAnimationFrame(()=>ov.style.transition="");
 }
+// which of the 3 endings: said yes to (almost) everyone · in between · balanced
+function endingType(){const r=S.yes/Math.max(1,S.decisions);return r>=.7?"all":r<=.4?"balanced":"between"}
 async function ending(){
-  const yes=S.yes, kept=PLANS.length-yes;
-  await say(null,kept===0?"Everyone is happy.":"Almost everyone is happy.");
-  await say(null,"You turn off the light.");
-  busy=true;
-  const close=kept===0?"Everyone asked something of you today.<br>Nobody asked what you wanted.<br>Not even you."
-    :kept<4?`You kept ${kept}. ${S.upset.toLocaleString("en")} ${S.upset===1?"person was":"people were"} a little disappointed.<br>The day went on anyway.`
-    :`You kept ${kept} things for yourself. Some people sulked.<br>Nobody's day ended because of it.`;
-  const end=$("end");
-  end.innerHTML=`<div class="stats"><div><div class="num">${S.pleased.toLocaleString("en")}</div><div class="lab">people pleased</div></div><div><div class="num">${kept}/${PLANS.length}</div><div class="lab">things you did for yourself</div></div></div>
-  <div class="close">${close}</div><h3>THE END</h3><button id="again">▶ live the day again</button>`;
-  end.classList.add("on");$("hud").style.opacity=0;idlePanel("thanks for playing.");
-  $("again").onclick=()=>{end.classList.remove("on");start()};
+  const type=endingType();
+  // 1. the consequence
+  if(type==="all"){
+    await cutscene(cCry,"You sit on the edge of the bed.",4200,{after:{draw:()=>cCry((tNow%2)/2),at:{x:40,y:FLOOR-39}}});
+    await say("VOICE",S.yes>=S.decisions?"Everyone was happy with me today.":"Almost everyone was happy with me today.","YOU");
+    await say("VOICE","…so why do I feel like this?","YOU");
+  }else if(type==="between"){
+    await cutscene(cScroll,"You lie awake, scrolling. Tomorrow's messages are already coming in.",4200,{after:{draw:()=>cScroll(.5),at:{x:38,y:70}}});
+    S.f.tear=tNow;
+  }else await cutscene(cLie,"You put the phone away and lie down. You're tired. But it's a good kind of tired.",4200,{after:{draw:cLie,at:{x:38,y:70}}});
+  // 2. the inner voice's last request + the echo (Mum's exact words from this morning)
+  if(type!=="balanced"){
+    await say("VOICE","I did nothing today.","BOSS");
+    await say("VOICE","I always handle everything.","MUM");
+  }
+  // 3. your own plans
+  await say(null,"Something crinkles in your pocket.");
+  await showNote(true);
+  // zoom in on you in bed
+  busy=true;phoneOff();$("hud").style.opacity=0;idlePanel("&nbsp;");$("thought").classList.remove("on");
+  {const fx=type==="all"?40:34,fy=type==="all"?FLOOR-28:91,z=3.2;          // keep your face in the middle of the screen
+   cv.style.transformOrigin="0 0";cv.style.transition="transform 2.6s ease-in-out";
+   cv.style.transform=`translate(${50-fx/W*100*z}%,${50-fy/H*100*z}%) scale(${z})`;await wait(3600)}
+  // 4–6. the mirror, the receipt, the twist
+  const n=S.met.size;
+  const lines=[
+    `<div class="line">Today you did <b>${S.unasked}</b> ${S.unasked===1?"thing":"things"} nobody asked you to do.</div>`,
+    S.shared?`<div class="line">You listened to ${n} people today. Once, you said you were tired — and someone asked what was going on with you.</div>`
+            :`<div class="line">You listened to ${n} people today. Nobody asked how you are.</div>`,
+    S.debt?`<div class="line"><div class="receipt">1 tin of cookies (unasked) ....... 0 Ft\n${S.f.fedCat?"1 cat feeding, 6:00 am ...... 1 hour of sleep":"1 favour you said no to ........ priceless"}</div></div>`:"",
+    type==="balanced"?`<div class="line twist">Today you said yes to yourself, too.</div>`:type==="between"?`<div class="line twist">Sometimes you chose you. Just not often enough.</div>`:`<div class="line twist">The hardest person to say no to was you.</div>`,
+    // the closing question — to the player, one per ending
+    `<div class="line question">${type==="balanced"?"Was the no as bad as you feared?":type==="between"?"Which yes would you take back?":"What would you do tomorrow, if nobody needed anything from you?"}</div>`].filter(Boolean);
+  const end=$("end");end.innerHTML=lines.join("")+`<div class="line"><button id="lights">▶ turn off the light</button></div>`;
+  end.classList.add("dim","on");end.classList.remove("dark");
+  const els=[...end.querySelectorAll(".line")];
+  for(const el of els){const q=el.classList.contains("question");await wait(q?2600:el.querySelector("#lights")?3400:1600);/* the question gets a pause before and after */el.classList.add("on");if(q){blip(660,.12,"triangle",.05);setTimeout(()=>blip(880,.18,"triangle",.05),160)}else blip(520,.05)}
+  await new Promise(r=>{$("lights").onclick=r;noteOpen=()=>{noteOpen=null;r()}});
+  noteOpen=null;blip(120,.15,"square",.05);end.classList.remove("dim");end.classList.add("dark");
+  // 7. lights off
+  end.innerHTML=(type==="balanced"?`<div class="line gn on">Good night.</div>`:"")+`<h3>THE END</h3><button id="again">▶ live the day again</button>`;
+  idlePanel("thanks for playing.");
+  $("again").onclick=()=>location.reload();
 }
 
 /* =========================================================
@@ -788,22 +1722,35 @@ async function ending(){
    ========================================================= */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function enterRoom(i,first){
-  busy=true;
+  holdBlack();busy=true;$("thought").classList.remove("on");
   if(!first){$("ctime").textContent=rooms[i].time;$("cplace").textContent=rooms[i].place;$("fade").classList.add("on");await wait(1500)}
-  S.ri=i;room=rooms[i];player.x=room.spawn;player.face=room.face||1;particles=[];
+  $("thought").style.transition="none";stage=null;S.ri=i;room=rooms[i];player.x=room.spawn??44;player.face=room.face||1;particles=[];$("thought").classList.remove("on");
+  if(room.enter)room.enter();updateWorld();
   $("clock").textContent=`${room.time} · ${room.place.toUpperCase()}`;
-  $("fade").classList.remove("on");await wait(first?0:400);
-  busy=false;idlePanel();
+  $("hud").style.opacity=1;$("fade").classList.remove("on");$("thought").style.transition="";await wait(first?0:400);
+  if(room.auto){await wait(500);await room.auto()}           // things that just happen (hints, a phone buzzing)
+  $("thought").classList.remove("on");
+  if(room.still||S.f.skipWalk){S.f.skipWalk=false;if(!holdBlack())await wait(300);enterRoom(S.ri+1);return}   // fixed views (lunch from above) / a clip that already walked you on
+  busy=false;idlePanel(gatesDone()&&!room.noExit?exitHint():undefined);
 }
 function available(t){return !t.done&&(!t.when||t.when())}
-function nearTarget(){let best=null,bd=14;for(const t of room.targets){if(!available(t))continue;const d=Math.abs(t.x-player.x);if(d<bd){bd=d;best=t}}return best}
+function nearTarget(){let best=null,bd=22;   // you can talk to someone from a step away, not only on top of them
+for(const t of room.targets){if(!available(t))continue;const d=Math.abs(t.x-player.x);if(d<bd){bd=d;best=t}}return best}
 async function runTarget(t){
   busy=true;
   const r=await t.run();if(r!==false)t.done=true;
-  if(!$("end").classList.contains("on")){busy=false;idlePanel(gatesDone()&&!room.noExit?"→ walk right to continue":undefined)}
+  if(t.next||S.f.skipWalk){S.f.skipWalk=false;enterRoom(S.ri+1);return}
+  if(!$("end").classList.contains("on")){busy=false;idlePanel(gatesDone()&&!room.noExit?exitHint():undefined)}
 }
 const gatesDone=()=>room.gates.every(id=>room.targets.find(t=>t.id===id).done);
+const exitHint=()=>room.exit==="left"?"← walk left to continue":"→ walk right to continue";
+let begun=false;
+function begin(){
+  if(begun)return;begun=true;$("beginHint").hidden=true;$("loader").hidden=false;
+  playMusic("check");checkUp();
+}
 function act(){
+  if(!begun){begin();return}
   if(noteOpen){noteOpen();return}
   if(dlg.resolve){advance();return}
   if(!started){start();return}
@@ -811,24 +1758,25 @@ function act(){
   const t=nearTarget();if(t)runTarget(t);
 }
 function pickG(g){
-  pickedGender=g;CHAR.gender=g;
+  pickedGender=g;CHAR.gender=g;if(g==="other")CHAR.partnerW=Math.random()<.5;   // OTHER: a random partner
   document.querySelectorAll("#pick button").forEach(b=>{const on=b.dataset.g===g;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
-  $("ask").classList.remove("nudge");blip(g==="girl"?520:440,.05);
+  $("ask").classList.remove("nudge");blip(g==="girl"?520:g==="boy"?440:480,.05);
   if(ready)buildPlayer();
   updateTitle();
 }
 function updateTitle(){
   if(!ready)return;
   $("startHint").hidden=!pickedGender;
-  idlePanel(pickedGender?"▶ press SPACE or tap the screen to start":"pick who you are first: ← GIRL · BOY →");
+  idlePanel(pickedGender?"▶ press SPACE or tap the screen to start":"pick who you are first: ← WOMAN · MAN · OTHER →");
 }
 document.querySelectorAll("#pick button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();pickG(b.dataset.g)}));
 function start(){
   if(!ready)return;                      // still loading / checking
   if(!pickedGender){$("ask").classList.add("nudge");return}
   if(started&&!$("end").classList.contains("on"))return;
-  started=true;$("title").style.display="none";$("hud").style.opacity=1;
+  started=true;stage=null;cv.style.transition="";cv.style.transform="";stopMusic(1.2);musicWant=null;$("title").style.display="none";$("hud").style.opacity=1;
   newState();rooms=makeRooms();player={x:44,face:1,moving:false};$("pleased").textContent="0";$("pleased").dataset.v=0;
+  cv.style.filter="";phoneOff();noteOpen=null;
   enterRoom(0,true);
 }
 
@@ -838,7 +1786,7 @@ function start(){
    Files are loaded from ./model/ next to this page, or from the internet if missing.
    ========================================================= */
 const MODEL_URLS=["./model/","https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/"];
-const MIN_LOADING_MS=3000, FACE_WAIT_MS=7000;
+const MIN_LOADING_MS=3000, FACE_WAIT_MS=9000;
 const DEBUG=new URLSearchParams(location.search).has("debug");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const toHex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
@@ -850,7 +1798,7 @@ function nearestSkin(c){ // skin: mostly about lightness, a bit about hue
 const nearest=(c,list)=>list.reduce((best,h)=>cdist(c,hex2rgb(h))<cdist(c,hex2rgb(best))?h:best,list[0]);
 function loadStep(pct,text){$("barFill").style.width=pct+"%";if(text)$("loadText").textContent=text}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))])}
-const dbg=[];function log(m){dbg.push(m);console.log("[check-up]",m)}
+const checkLog=[];function log(m){checkLog.push(m);console.log("[check-up]",m)}
 
 // robust colour of a region: per-channel median, glare and deep shadow ignored
 function regionColor(c2,x,y,w,h){
@@ -869,6 +1817,15 @@ function pixels(c2,x,y,w,h){
   if(w<2||h<2)return [];
   const d=c2.getImageData(x,y,w,h).data,out=[];
   for(let i=0;i<d.length;i+=8){const s=d[i]+d[i+1]+d[i+2];if(s>735)continue;out.push([d[i],d[i+1],d[i+2]])}
+  return out;
+}
+// clothes: every pixel, bright ones included (white tops), but no pure glare
+function shirtPixels(c2,x,y,w,h){
+  const CW=c2.canvas.width,CH=c2.canvas.height;
+  x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(CW-x,Math.round(w));h=Math.min(CH-y,Math.round(h));
+  if(w<2||h<2)return [];
+  const d=c2.getImageData(x,y,w,h).data,out=[];
+  for(let i=0;i<d.length;i+=12){if(d[i]+d[i+1]+d[i+2]>760)continue;out.push([d[i],d[i+1],d[i+2]])}
   return out;
 }
 // the share of pixels that are neither skin nor background, and their median colour
@@ -894,6 +1851,21 @@ async function loadModels(){
   }
   throw new Error("no face models");
 }
+// MediaPipe "selfie multiclass": every pixel labelled 0 background · 1 hair · 2 body skin · 3 face skin · 4 clothes · 5 other
+let SEG=null;
+async function loadSegmenter(){
+  try{
+    const mp=await import("./mediapipe/vision_bundle.mjs");
+    const files=await mp.FilesetResolver.forVisionTasks("./mediapipe/wasm");
+    SEG=await mp.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:"./model/selfie_multiclass_256x256.tflite"},runningMode:"IMAGE",outputCategoryMask:true,outputConfidenceMasks:false});
+    log("segmenter ready (MediaPipe)");
+  }catch(e){SEG=null;log("segmenter not available — using the simpler colour boxes ("+(e&&e.message||e)+")")}
+}
+function segmentFrame(c){
+  if(!SEG)return null;
+  try{const r=SEG.segment(c);const m=r.categoryMask;const out={w:m.width,h:m.height,a:m.getAsUint8Array().slice()};r.close&&r.close();return out}
+  catch(e){log("segment failed: "+e.message);return null}
+}
 async function openCamera(){
   const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:false});
   const v=$("cam");v.srcObject=stream;await v.play();
@@ -902,8 +1874,27 @@ async function openCamera(){
   return stream;
 }
 
+// with a segmentation mask: read colours from exactly the right pixels
+function segRead(c2,seg,P,box,chinY,browY,fw,fh){
+  const CW=c2.canvas.width,CH=c2.canvas.height,img=c2.getImageData(0,0,CW,CH).data,sx=seg.w/CW,sy=seg.h/CH;
+  const lab=(x,y)=>seg.a[Math.min(seg.h-1,Math.floor(y*sy))*seg.w+Math.min(seg.w-1,Math.floor(x*sx))];
+  const col=(x,y)=>{const i=(y*CW+x)*4;return [img[i],img[i+1],img[i+2]]};
+  const x0=Math.max(0,Math.round(P[0].x-fw*.9)),x1=Math.min(CW-1,Math.round(P[16].x+fw*.9));
+  const hair=[],skin=[],cloth=[];let hairLow=-1,crownHair=0,crownAll=0;
+  for(let y=0;y<CH;y+=3)for(let x=x0;x<=x1;x+=3){
+    const L=lab(x,y);
+    if(L===1){hair.push(col(x,y));if(y>hairLow)hairLow=y}
+    else if(L===3)skin.push(col(x,y));
+    else if(L===4&&y>chinY)cloth.push(col(x,y));
+    if(y<browY&&y>browY-fh*.8&&x>P[19].x&&x<P[24].x){crownAll++;if(L===1)crownHair++}
+  }
+  const med=a=>a.length>12?medianColor(a.filter(p=>p[0]+p[1]+p[2]<760)):null;
+  // long hair = hair reaching below the chin; bald = almost no hair on the crown
+  const length=!hair.length?null:(crownAll&&crownHair/crownAll<.12?"bald":hairLow>chinY+fh*.12?"long":"short");
+  return {skin:med(skin),hair:med(hair),shirt:med(cloth),length,counts:[hair.length,skin.length,cloth.length]};
+}
 // one frame → measurements (or null if no good face)
-function measure(c2,det){
+function measure(c2,det,seg){
   const CW=c2.canvas.width,CH=c2.canvas.height;
   const P=det.landmarks.positions,box=det.detection.box;
   const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -938,31 +1929,79 @@ function measure(c2,det){
   const sideShare=box=>{const ps=pixels(c2,...box);return hair&&ps.length?ps.filter(p=>cdist(p,hair)<62&&!isSkin(p)&&!isBg(p)).length/ps.length:0};
   const LB=sideBox(P[0].x-fw*.22),RB=sideBox(P[16].x+fw*.02);
   const sideL=sideShare(LB),sideR=sideShare(RB);
-  const regions=DEBUG?[[cl.x-r,cl.y-r*1.5,r*2,r*2,"#0f0"],[cr.x-r,cr.y-r*1.5,r*2,r*2,"#0f0"],[P[19].x,browY-fh*.92,P[24].x-P[19].x,fh*.45,"#f80"],[P[0].x-fw*.1,browY-fh*.55,fw*.12,fh*.55,"#f0f"],[P[16].x-fw*.02,browY-fh*.55,fw*.12,fh*.55,"#f0f"],LB.concat("#ff0"),RB.concat("#ff0"),[box.x,box.y,box.width,box.height,"#0ff"]]:null;
-  return {score:det.detection.score,age:det.age,skin:wb(skin),hair:wb(hair),bg:wb(bg),sideL,sideR,crownSkin,crownHair,templeHair,regions,faceFrac:fw/CW};
+  // shirt: the chest below the neck — what is neither skin nor wall
+  // look wider and lower (whatever of the chest is in the picture), and keep white/bright fabric too
+  const sy=chinY+fh*.4,sh=Math.min(CH-sy,fh*1.1),sx=P[2].x-fw*.15,sw=(P[14].x-P[2].x)+fw*.3;
+  const sp=sh>4?shirtPixels(c2,sx,sy,sw,sh).filter(p=>!isSkin(p)&&!isBg(p)):[];
+  const shirt=sp.length>12?medianColor(sp):null;
+  // facial hair: above the lip (moustache), below the lip (chin), beside the mouth down to the jaw (beard)
+  const MO=[P[48].x,P[33].y+fh*.02,P[54].x-P[48].x,Math.max(2,P[51].y-P[33].y-fh*.03)];
+  const CHN=[P[7].x,P[57].y+fh*.03,P[9].x-P[7].x,Math.max(2,P[8].y-P[57].y-fh*.06)];
+  const JL=[P[4].x+fw*.05,P[48].y,Math.max(2,P[48].x-P[4].x-fw*.09),Math.max(2,P[6].y-P[48].y)];
+  const JR=[P[54].x+fw*.04,P[54].y,Math.max(2,P[12].x-P[54].x-fw*.09),Math.max(2,P[10].y-P[54].y)];
+  const hairRef=hair||[60,45,35];
+  const beardLike=p=>!isBg(p)&&cdist(p,hairRef)<cdist(p,sk)&&lum(p)<lum(sk)*.85;
+  const segShare=b=>{if(!seg)return 0;let n=0,h=0;const sxm=seg.w/CW,sym=seg.h/CH;
+    for(let y=b[1];y<b[1]+b[3];y+=2)for(let x=b[0];x<b[0]+b[2];x+=2){n++;if(seg.a[Math.min(seg.h-1,Math.floor(y*sym))*seg.w+Math.min(seg.w-1,Math.floor(x*sxm))]===1)h++}
+    return n?h/n:0};
+  const zone=b=>{const ps=pixels(c2,...b);return {px:ps,share:Math.max(ps.length?ps.filter(beardLike).length/ps.length:0,segShare(b))}};
+  const zMO=zone(MO),zCH=zone(CHN),zJ=[zone(JL),zone(JR)];
+  const beardPx=[zMO,zCH,...zJ].flatMap(z=>z.px.filter(beardLike));
+  const lowFace=[...zCH.px,...zJ[0].px,...zJ[1].px],lowMed=lowFace.length?medianColor(lowFace):null;
+  // glasses: the eye band (brows → middle of the nose) and the nose bridge between the eyes
+  const EYE=[P[36].x-fw*.06,browY+fh*.05,P[45].x-P[36].x+fw*.12,Math.max(2,P[29].y-browY-fh*.05)];
+  const segLab=(b,L)=>{if(!seg)return null;let n=0,h=0;const sxm=seg.w/CW,sym=seg.h/CH;
+    for(let y=b[1];y<b[1]+b[3];y+=2)for(let x=b[0];x<b[0]+b[2];x+=2){n++;if(seg.a[Math.min(seg.h-1,Math.floor(y*sym))*seg.w+Math.min(seg.w-1,Math.floor(x*sxm))]===L)h++}
+    return n?h/n:0};
+  // nose bridge: walk lines parallel to the inner-eye-corner line (works with a tilted head); a frame makes one line dark
+  const nose=regionColor(c2,P[31].x,P[29].y,Math.max(2,P[35].x-P[31].x),Math.max(2,P[33].y-P[29].y))||sk;
+  const bv={x:P[42].x-P[39].x,y:P[42].y-P[39].y},bd=Math.hypot(bv.x,bv.y)||1,bn={x:bv.y/bd,y:-bv.x/bd};
+  const bimg=c2.getImageData(0,0,CW,CH).data,dark=(x,y)=>{const i=(Math.round(y)*CW+Math.round(x))*4;return lum([bimg[i],bimg[i+1],bimg[i+2]])<lum(nose)*.6};
+  let bridge=0;
+  for(let o=-.15;o<=.45;o+=.03){let h=0;for(let k=0;k<12;k++){const t=.25+k*.5/11;h+=dark(P[39].x+bv.x*t+bn.x*o*bd,P[39].y+bv.y*t+bn.y*o*bd)}bridge=Math.max(bridge,h/12)}
+  const glasses={acc:segLab(EYE,5),bridge};
+  const facial={mo:zMO.share,ch:zCH.share,ja:(zJ[0].share+zJ[1].share)/2,col:beardPx.length>8?medianColor(beardPx):null,
+    dark:lowMed?lum(lowMed)/Math.max(1,lum(sk)):1};   // ~0.3 = a full dark beard · ~0.6+ = only a shadow (stubble)
+  const regions=DEBUG?[EYE.concat("#fff"),MO.concat("#f44"),CHN.concat("#f44"),JL.concat("#f44"),JR.concat("#f44"),[sx,sy,sw,sh,"#08f"],[cl.x-r,cl.y-r*1.5,r*2,r*2,"#0f0"],[cr.x-r,cr.y-r*1.5,r*2,r*2,"#0f0"],[P[19].x,browY-fh*.92,P[24].x-P[19].x,fh*.45,"#f80"],[P[0].x-fw*.1,browY-fh*.55,fw*.12,fh*.55,"#f0f"],[P[16].x-fw*.02,browY-fh*.55,fw*.12,fh*.55,"#f0f"],LB.concat("#ff0"),RB.concat("#ff0"),[box.x,box.y,box.width,box.height,"#0ff"]]:null;
+  if(seg){const sr=segRead(c2,seg,P,box,chinY,browY,fw,fh);
+    return {score:det.detection.score,age:det.age,gender:det.gender,gp:det.genderProbability,skin:sr.skin?wb(sr.skin):wb(skin),hair:sr.hair?wb(sr.hair):wb(hair),bg:wb(bg),shirt:sr.shirt||shirt,
+      segLength:sr.length,segCounts:sr.counts,facial,glasses,sideL,sideR,crownSkin,crownHair,templeHair,regions,faceFrac:fw/CW}}
+  return {score:det.detection.score,age:det.age,gender:det.gender,gp:det.genderProbability,skin:wb(skin),hair:wb(hair),bg:wb(bg),shirt,facial,glasses,sideL,sideR,crownSkin,crownHair,templeHair,regions,faceFrac:fw/CW};
 }
 
+// camera colours are dull: lift them a little so the shirt reads well in pixel art
+function pixelShirt(c){const m=(c[0]+c[1]+c[2])/3,sat=(Math.max(...c)-Math.min(...c))/Math.max(1,Math.max(...c));
+  const k=sat<.12?1:1.35,lift=m>200?0:12;return toHex(c.map(v=>Math.max(0,Math.min(255,Math.round(m+(v-m)*k+lift)))))}
 async function readPlayer(){
   const v=$("cam"),c=$("probe");c.width=v.videoWidth;c.height=v.videoHeight;
   const c2=c.getContext("2d",{willReadFrequently:true});
   const opts=new faceapi.SsdMobilenetv1Options({minConfidence:.5,maxResults:1});
   c2.drawImage(v,0,0,c.width,c.height);
   await faceapi.detectSingleFace(c,opts).withFaceLandmarks().withAgeAndGender();   // warm-up (first run is slow)
-  const got=[],t0=performance.now();let tries=0,small=0;
+  const got=[],far=[],t0=performance.now();let tries=0,small=0;
   while(got.length<5&&performance.now()-t0<FACE_WAIT_MS){
     c2.drawImage(v,0,0,c.width,c.height);tries++;
     const det=await faceapi.detectSingleFace(c,opts).withFaceLandmarks().withAgeAndGender();
     if(det){
-      const m=measure(c2,det);
-      if(m.faceFrac<.12){small++;}           // face too far away to read colours well
+      const m=measure(c2,det,segmentFrame(c));
+      if(m.faceFrac<.045){small++;}          // really far away: keep it only as a fallback
       else got.push(m);
+      if(m.faceFrac<.045)far.push(m);
     }
-    if(got.length===0&&performance.now()-t0>2500)loadStep(70,"waking you up… (look at the screen)");
+    if(got.length===0&&performance.now()-t0>2500)loadStep(70,small?"waking you up… (come a little closer)":"waking you up… (look at the screen)");
     await sleep(120);
   }
   log(`frames tried ${tries}, good faces ${got.length}, too far ${small}`);
+  if(!got.length&&far.length){far.sort((a,b)=>b.faceFrac-a.faceFrac);got.push(...far.slice(0,3));log("using far-away faces (stand closer for better colours)")}
   if(!got.length)return null;
   const skinRGB=medianColor(got.map(g=>g.skin)),hairRGB=medianColor(got.map(g=>g.hair)),bgRGB=medianColor(got.map(g=>g.bg));
+  const shirtSeen=got.some(g=>g.shirt),shirtRGB=shirtSeen?medianColor(got.map(g=>g.shirt)):null;
+  // woman / man: only trusted when (almost) every frame agrees with high confidence
+  const fem=got.filter(g=>g.gender==="female").length,male=got.filter(g=>g.gender==="male").length,top=fem>=male?"female":"male";
+  const agree=Math.max(fem,male)/got.length,conf=got.filter(g=>g.gender===top).reduce((a,g)=>a+(g.gp||0),0)/Math.max(1,Math.max(fem,male));
+  let autoGender=agree>=.8&&conf>=.85?(top==="female"?"girl":"boy"):null;
+  log(`woman/man: ${top} in ${Math.max(fem,male)}/${got.length} frames, confidence ${conf.toFixed(2)} → ${autoGender?"sure":"not sure — ask"}`);
+  log(shirtRGB?`shirt read: ${toHex(shirtRGB)} (${got.filter(g=>g.shirt).length}/${got.length} frames)`:"shirt not seen — is your top in the picture?");
   const med=a=>{a=[...a].sort((p,q)=>p-q);return a[a.length>>1]};
   const sideL=med(got.map(g=>g.sideL)),sideR=med(got.map(g=>g.sideR));
   const ages=got.map(g=>g.age).sort((a,b)=>a-b),ageYears=Math.round(ages[ages.length>>1]);
@@ -970,16 +2009,32 @@ async function readPlayer(){
   const crownSkin=med(got.map(g=>g.crownSkin)),crownHair=med(got.map(g=>g.crownHair)),templeHair=med(got.map(g=>g.templeHair));
   const bald=crownSkin>.6&&crownHair<.3;
   const hairSeen=!!hairRGB&&got.filter(g=>g.hair).length>=Math.ceil(got.length/2)&&(crownHair>.2||templeHair>.2);
-  const hair=hairSeen?nearest(hairRGB,Object.values(HAIR)):CHAR.hair;
-  const hairLength=bald?"bald":hairSeen?(Math.max(sideL,sideR)>.25?"long":"short"):null;
+  const hair=(hairSeen||segLength)&&hairRGB?nearest(hairRGB,Object.values(HAIR)):CHAR.hair;
+  // facial hair: the middle value of each zone across frames, then a style
+  const midv=a=>{const b=a.filter(v=>v!=null).sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+  const fMO=midv(got.map(g=>g.facial&&g.facial.mo)),fCH=midv(got.map(g=>g.facial&&g.facial.ch)),fJA=midv(got.map(g=>g.facial&&g.facial.ja));
+  const fDK=midv(got.map(g=>g.facial&&g.facial.dark));
+  const gAcc=got.some(g=>g.glasses&&g.glasses.acc!=null)?midv(got.map(g=>g.glasses&&g.glasses.acc)):null,gBr=midv(got.map(g=>g.glasses&&g.glasses.bridge));
+  const glasses=(gAcc!=null&&gAcc>.06)||gBr>.3;       // accessory pixels at the eyes (segmenter) or a dark frame line across the nose bridge
+  if(!autoGender&&glasses&&agree>=.7&&conf>=.68){autoGender=top==="female"?"girl":"boy";log("woman/man: sure enough — glasses make the face model less confident")}
+  log(`glasses: ${glasses?"yes":"no"} (${gAcc!=null?"accessory at eyes "+gAcc.toFixed(2)+", ":""}bridge ${gBr.toFixed(2)})`);
+  let facialHair=fCH>.4&&fJA>.3?"beard":fCH>.4?"goatee":fMO>.45?"moustache":(fMO+fCH+fJA)/3>.2?"stubble":"none";
+  if((facialHair==="beard"||facialHair==="goatee")&&fDK>.45)facialHair="stubble";   // lots of area but light = stubble
+  const withMoustache=facialHair!=="moustache"&&facialHair!=="none"&&fMO>.35;
+  const beardCols=got.map(g=>g.facial&&g.facial.col).filter(Boolean),beardRGB=beardCols.length?medianColor(beardCols):null;
+  log(`facial hair: ${facialHair}${withMoustache?" + moustache":""} (lip ${fMO.toFixed(2)}, chin ${fCH.toFixed(2)}, jaw ${fJA.toFixed(2)}, darkness ${fDK.toFixed(2)})`);
+  const segL=got.map(g=>g.segLength).filter(Boolean),vote=k=>segL.filter(v=>v===k).length;
+  const segLength=segL.length>=Math.ceil(got.length/2)?["long","short","bald"].sort((a,b)=>vote(b)-vote(a))[0]:null;
+  const hairLength=segLength||(bald?"bald":hairSeen?(Math.max(sideL,sideR)>.25?"long":"short"):null);
+  if(segLength)log(`hair from segmentation: ${segLength} (${segL.join(", ")})`);
   const hairSides=bald&&templeHair>.3;            // bald on top, hair around the sides
   if(DEBUG){const best=got[0];if(best.regions){const dc=$("dbgCanvas"),k=320/c.width;dc.width=320;dc.height=c.height*k;const d2=dc.getContext("2d");
     d2.drawImage(c,0,0,dc.width,dc.height);d2.lineWidth=2;best.regions.forEach(([x,y,w,h,col])=>{d2.strokeStyle=col;d2.strokeRect(x*k,y*k,w*k,h*k)})}}
   return {
-    skin:nearestSkin(skinRGB),hair,hairLength,hairSides,
+    skin:nearestSkin(skinRGB),hair,hairLength,hairSides,facialHair,withMoustache,glasses,beard:beardRGB?nearest(beardRGB,Object.values(HAIR)):null,shirt:shirtRGB?pixelShirt(shirtRGB):null,
     age:ageYears<14?"child":ageYears<30?"young adult":ageYears<55?"middle-aged":"old",ageYears,
-    gender:pickedGender,source:"camera + face model",
-    measured:{skin:toHex(skinRGB),hair:hairRGB?toHex(hairRGB):null,hairSeen,beside_jaw:[+sideL.toFixed(2),+sideR.toFixed(2)],crown_skin:+crownSkin.toFixed(2),crown_hair:+crownHair.toFixed(2),temples:+templeHair.toFixed(2),background:bgRGB?toHex(bgRGB):null,faces:got.length}
+    gender:pickedGender,autoGender,source:"camera + face model",
+    measured:{shirt:shirtRGB?toHex(shirtRGB):null,skin:toHex(skinRGB),hair:hairRGB?toHex(hairRGB):null,hairSeen,beside_jaw:[+sideL.toFixed(2),+sideR.toFixed(2)],crown_skin:+crownSkin.toFixed(2),crown_hair:+crownHair.toFixed(2),temples:+templeHair.toFixed(2),background:bgRGB?toHex(bgRGB):null,faces:got.length}
   };
 }
 async function checkUp(){
@@ -988,7 +2043,7 @@ async function checkUp(){
   const t0=performance.now();
   loadStep(12,"loading…");
   if(!window.isSecureContext)log("page is not a secure context: the camera needs https:// or http://localhost");
-  const [cam,model]=await Promise.allSettled([withTimeout(openCamera(),25000),withTimeout(loadModels(),30000)]);
+  const [cam,model]=await Promise.allSettled([withTimeout(openCamera(),25000),withTimeout(loadModels(),30000),withTimeout(loadSegmenter(),30000).catch(()=>{})]);
   loadStep(40,"setting the scene…");
   if(cam.status==="rejected")log("no camera: "+(cam.reason&&cam.reason.name||cam.reason));
   if(model.status==="rejected")log("no face model: "+(model.reason&&model.reason.message));
@@ -1002,13 +2057,19 @@ async function checkUp(){
   }
   loadStep(90,"generating your day…");
   if(pickedGender)CHAR.gender=pickedGender;
+  if(S&&CHAR.shirt)S.shirt=CHAR.shirt;                // show your own top right away, already on the title screen
   buildPlayer();
   try{sessionStorage.setItem("ntp_character",JSON.stringify(CHAR))}catch(e){}
-  if(DEBUG)$("dbgText").innerHTML=dbg.map(m=>`<div>· ${m}</div>`).join("")+Object.entries(CHAR).map(([k,val])=>`${k}: ${typeof val==="string"&&val[0]==="#"?`<span class="sw" style="background:${val}"></span>`:""}${JSON.stringify(val)}`).join("<br>");
+  if(DEBUG)$("dbgText").innerHTML=checkLog.map(m=>`<div>· ${m}</div>`).join("")+Object.entries(CHAR).map(([k,val])=>`${k}: ${typeof val==="string"&&val[0]==="#"?`<span class="sw" style="background:${val}"></span>`:""}${JSON.stringify(val)}`).join("<br>");
   await sleep(Math.max(0,MIN_LOADING_MS-(performance.now()-t0)));
   loadStep(100,"ready");
   await sleep(350);
-  $("loader").hidden=true;ready=true;
+  $("loader").hidden=true;ready=true;playMusic("title");
+  if(!pickedGender&&CHAR.autoGender)pickG(CHAR.autoGender);          // the camera was sure
+  if(!pickedGender){                                                // not sure, or no face: ask instead
+    $("ask").textContent=CHAR.source==="default"?"who are you today?":"we couldn't quite tell — who are you today?";
+    $("ask").hidden=false;$("pick").hidden=false;
+  }
   updateTitle();
 }
 
@@ -1017,14 +2078,16 @@ async function checkUp(){
    ========================================================= */
 addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
-  if(!started&&(k==="arrowleft"||k==="arrowright")){e.preventDefault();pickG(k==="arrowleft"?"girl":"boy");return}
-  if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
-  if(dlg.choices&&(k==="arrowup"||k==="arrowdown"||k==="w"||k==="s")){dlg.sel=(dlg.sel+(k==="arrowup"||k==="w"?-1:1)+dlg.choices.length)%dlg.choices.length;drawChoices();blip(440,.03);return}
-  if(k==="e"||k===" "||k==="enter"){if(!e.repeat)act();return}
+  if(!["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))return;   // only the arrow keys + SPACE do anything
+  e.preventDefault();
+  if(!started&&!$("pick").hidden&&(k==="arrowleft"||k==="arrowright")){const G=["girl","boy","other"],i=G.indexOf(pickedGender);
+    pickG(G[i<0?(k==="arrowleft"?0:1):(i+(k==="arrowleft"?-1:1)+3)%3]);return}
+  if(dlg.choices&&(k==="arrowup"||k==="arrowdown")){dlg.sel=(dlg.sel+(k==="arrowup"?-1:1)+dlg.choices.length)%dlg.choices.length;drawChoices();blip(440,.03);return}
+  if(k===" "){if(!e.repeat)act();return}
   keys[k]=true;
 });
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
-function hold(btn,key){const on=e=>{e.preventDefault();if(!started){pickG(key==="arrowleft"?"girl":"boy");return}keys[key]=true;btn.classList.add("on")},off=()=>{keys[key]=false;btn.classList.remove("on")};
+function hold(btn,key){const on=e=>{e.preventDefault();if(!started){const G=["girl","boy","other"],i=G.indexOf(pickedGender);pickG(G[i<0?(key==="arrowleft"?0:1):(i+(key==="arrowleft"?-1:1)+3)%3]);return}keys[key]=true;btn.classList.add("on")},off=()=>{keys[key]=false;btn.classList.remove("on")};
   btn.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,off))}
 hold($("bl"),"arrowleft");hold($("br"),"arrowright");
 $("ba").addEventListener("click",act);
@@ -1034,6 +2097,15 @@ cv.addEventListener("click",act);
 /* =========================================================
    LOOP
    ========================================================= */
+// you start to look tired: eye bags (3+ yeses), then messy hair (6+), then a slouch (8+)
+function tired(cx,y,flip){
+  if(!S||look()<3)return;
+  const w=PMAP[0].length,x0=Math.round(cx-w/2),X=c=>flip?x0+(w-1-c):x0+c;
+  const er=PMAP.findIndex(r=>r.includes("e"));
+  if(er>=0)[...PMAP[er]].forEach((ch,c)=>{if(ch==="e")px(X(c),y+er+1,1,1,"rgba(80,50,90,.6)")});
+  if(look()>=6){const hc=playerPal().h,top=PMAP.findIndex(r=>r.includes("h"));
+    [[4,-1],[8,-2],[10,-1]].forEach(([c,d])=>px(X(c),y+top+d,1,1,hc))}
+}
 let last=0;
 function loop(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;tNow=t/1000;
@@ -1042,13 +2114,18 @@ function loop(t){
     bedroom(false);
     if(ready&&pickedGender)sprite(PMAP,playerPal(),44,FLOOR-PMAP.length,false);
     requestAnimationFrame(loop);return}
-  if(cut){cut.draw(Math.min(1,(performance.now()-cut.t0)/cut.dur));px(0,0,W,8,"#000");px(0,H-8,W,8,"#000");requestAnimationFrame(loop);return}
+  if(cut){cut.draw(Math.min(1,(performance.now()-cut.t0)/cut.dur));if(!cut.draw.noBars&&!cut.same){px(0,0,W,8,"#000");px(0,H-8,W,8,"#000")}requestAnimationFrame(loop);return}
+  if(room.still){room.draw();particles=particles.filter(p=>(p.life-=dt)>0);requestAnimationFrame(loop);return}
+  if(stage){stage.draw();requestAnimationFrame(loop);return}
   // move
-  const L=keys["arrowleft"]||keys["a"],R=keys["arrowright"]||keys["d"];
+  const L=keys["arrowleft"],R=keys["arrowright"];
   player.moving=false;
   if(!busy&&(L||R)&&!(L&&R)){
-    player.face=R?1:-1;player.x+=player.face*58*dt;player.moving=true;
-    if(player.x<8)player.x=8;
+    player.face=R?1:-1;player.x+=player.face*58*(1-Math.min(.4,look()*.03))*dt;player.moving=true;   // tired = slower
+    const goNext=()=>{if(gatesDone()){if(S.ri<rooms.length-1)enterRoom(S.ri+1)}
+      else{const g=room.targets.find(t=>room.gates.includes(t.id)&&available(t));if(g)runTarget(g)}};
+    if(player.x<8){player.x=8;if(room.exit==="left"&&!room.noExit)goNext()}
+    if(player.x>232&&room.exit==="left")player.x=232;
     if(player.x>232){
       player.x=232;
       if(!room.noExit){
@@ -1057,28 +2134,49 @@ function loop(t){
       }
     }
   }
+  if(player.moving&&!busy)$("thought").classList.remove("on");
   // draw
   room.draw();
   room.npcs.forEach((n,i)=>{
-    const bob=n.dance?(Math.sin(tNow*7+i*1.7)>0?-1:0):0;
-    sprite(n.m,n.p,n.x,FLOOR-22+bob,player.x<n.x);
+    if(n.show&&!n.show())return;
+    const nx=n.pos?n.pos():n.x,walking=n.walk?n.walk():(n.pos&&nx<n.x);
+    const bob=n.dance?(Math.sin(tNow*7+i*1.7)>0?-1:0):(walking?step(8):0);
+    sprite(n.m,n.p,nx,FLOOR-22+bob,n.flip?n.flip():walking?false:player.x<nx);
+    if(n.q&&n.q()&&step(1))txt("?",nx-1,FLOOR-32,"#2B2320");
+    if(n.bags){px(nx-10,FLOOR-9,6,8,"#C97B5A");px(nx+5,FLOOR-9,6,8,"#E9B04F")}
     if(n.tie){px(n.x,FLOOR-11,1,4,"#C8402F")}
     if(n.phone){px(player.x<n.x?n.x-8:n.x+5,FLOOR-12,3,4,"#2B2320")}
   });
+  if(room.cat){const cx=room.cat.pos?room.cat.pos():room.cat.x,cw=room.cat.walk&&room.cat.walk();
+    sprite(CAT,CATPAL,cx,FLOOR-7-(cw?step(8):0),room.cat.flip?room.cat.flip():player.x<cx);
+    const bub=(w)=>{const bw=w.length*4+5;px(cx-bw/2,FLOOR-30,bw,9,"#FFFFFF");px(cx,FLOOR-21,2,2,"#FFFFFF");txt(w,cx-bw/2+3,FLOOR-28,"#2B2320")};
+    if(S.f.meow&&tNow-S.f.meow<1.8)bub("MRRP!");
+    if(S.f.humT&&tNow-S.f.humT<2.4&&step(2))txt("♪",player.x+(player.face<0?-8:6),FLOOR-PMAP.length-4-Math.round((tNow-S.f.humT)*3)%6,"#FFD25E");if(S.f.purr&&tNow>S.f.purr&&tNow-S.f.purr<2.4)bub("PRRR");}
   const frame=player.moving&&Math.floor(tNow*8)%2?PWALK:PMAP;
-  sprite(frame,playerPal(),player.x,FLOOR-PMAP.length,player.face<0);
-  if(S.f.noteInPocket&&!S.f.noteOut){const pk=pocketPos();px(pk.x,pk.y-1,2,2,desat("#FFE97A",Math.min(.85,S.yes*.11)))}
+  const slouch=look()>=8?1:0,seat=S.f.seated,py=seat?FLOOR-36:FLOOR-PMAP.length+slouch;
+  if(!S.f.hidePlayer){
+    sprite(seat?PMAP.slice(0,16):frame,playerPal(),player.x,py,player.face<0);
+    tired(player.x,py,player.face<0);
+    if(S.f.bag){const bx=player.x+(player.face<0?-9:6),by=py+(seat?10:12);px(bx,by,6,7,"#F7F1E6");px(bx+1,by-2,1,2,"#C9C9C9");px(bx+4,by-2,1,2,"#C9C9C9");px(bx+1,by+2,4,3,"#5B7FA8")}
+  }
+  if(S.f.holdPhone&&!S.f.hidePlayer){const hx=player.x+(player.face<0?-6:3),hy=py+13;   // phone in your hands, eyes down
+    px(hx,hy,4,5,"#2B2320");px(hx+1,hy+1,2,3,Math.floor(tNow*4)%2?"#9AE6FF":"#BDF2FF");
+    ctx.fillStyle="rgba(154,230,255,.18)";ctx.fillRect(hx-3,hy-8,10,10)}
+  if(S.f.noteInPocket&&!S.f.noteOut){const pk=pocketPos();px(pk.x,pk.y-1,2,2,desat("#FFE97A",Math.min(.85,look()*.11)))}
   // indicators
   if(!busy)for(const tg of room.targets){if(!available(tg))continue;const y=tg.iy+(Math.floor(tNow*3)%2);px(tg.x,y,2,5,"#FFD25E");px(tg.x,y+6,2,2,"#FFD25E")}
-  const nt=!busy&&nearTarget();if(nt){px(player.x-5,FLOOR-33,11,9,"#F3EAF7");px(player.x-4,FLOOR-32,9,7,"#1D1830");txt("E",player.x-1,FLOOR-31,"#FFD25E")}
-  if(!busy&&!room.noExit&&gatesDone()&&Math.floor(tNow*3)%2){px(228,FLOOR-14,6,2,"#FFD25E");px(232,FLOOR-16,2,6,"#FFD25E");px(234,FLOOR-15,1,4,"#FFD25E")}
+  const nt=!busy&&nearTarget();if(nt){px(player.x-12,FLOOR-33,25,9,"#F3EAF7");px(player.x-11,FLOOR-32,23,7,"#1D1830");txt("SPACE",player.x-10,FLOOR-31,"#FFD25E")}
+  if(!busy&&!room.noExit&&gatesDone()&&Math.floor(tNow*3)%2){
+    if(room.exit==="left"){px(6,FLOOR-14,6,2,"#FFD25E");px(6,FLOOR-16,2,6,"#FFD25E");px(5,FLOOR-15,1,4,"#FFD25E")}
+    else{px(228,FLOOR-14,6,2,"#FFD25E");px(232,FLOOR-16,2,6,"#FFD25E");px(234,FLOOR-15,1,4,"#FFD25E")}}
   // hearts
   particles=particles.filter(p=>(p.life-=dt)>0);
-  particles.forEach(p=>{p.y-=p.v*dt;sprite(HEART,{h:"#FF4F7B"},p.x,p.y,false)});
+  particles.forEach(p=>{p.y-=p.v*dt;if(p.star){px(p.x,p.y,1,1,"#FFE97A");px(p.x-1,p.y+1,3,1,"#FFE97A")}else sprite(HEART,{h:"#FF4F7B"},p.x,p.y,false)});
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-checkUp();
+idlePanel("▶ press SPACE or tap to wake up");
+if(DEBUG||new URLSearchParams(location.search).has("auto"))begin();   // testing: start the check-up straight away
 </script>
 </body>
 </html>
