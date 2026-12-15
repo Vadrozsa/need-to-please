@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Need to Please — a day of your life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120E1F;--ink:#F3EAF7;--dim:#9C8FB5;--pink:#FF4F7B;--gold:#FFD25E;--panel:#1D1830}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:"VT323",monospace;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.console{width:min(96vw,900px,calc((100vh - 250px)*16/9));min-width:300px}
+.screen{position:relative;width:100%;aspect-ratio:16/9;border:4px solid #000;box-shadow:0 0 0 4px #3A2F5C,0 20px 60px rgba(0,0,0,.6);overflow:hidden;background:#000}
+.screen canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#probe{display:none!important}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px 10px;pointer-events:none;
+  font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.3vw,12px);text-shadow:2px 2px 0 #000;transition:opacity .4s}
+.hud .heart{color:var(--pink)}
+.fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.fade.on{opacity:1;pointer-events:auto}
+.card-time{font-family:"Press Start 2P",monospace;font-size:clamp(18px,4vw,36px);color:var(--gold)}
+.card-place{font-size:clamp(20px,3vw,30px);color:var(--dim);margin-top:10px;letter-spacing:2px}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(18,14,31,.55);cursor:pointer}
+.title h1{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5vw,46px);margin:0;line-height:1.25;text-shadow:4px 4px 0 #000}
+.title h1 span{color:var(--pink)}
+.title p{font-size:clamp(18px,2.6vw,28px);margin:12px 0 0;color:#E9DDF5}
+/* loading (the secret check-up) */
+.loader{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.loader[hidden],#startHint[hidden]{display:none}
+.bar{width:min(46%,300px);min-width:160px;height:16px;border:3px solid var(--ink);background:#2E2650;padding:2px;box-shadow:3px 3px 0 #000}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s steps(6)}
+.loadtext{font-size:clamp(16px,2.2vw,22px);color:#E9DDF5;text-shadow:2px 2px 0 #000}
+.ask{font-size:clamp(16px,2.2vw,22px)!important;color:var(--dim)!important;margin-top:16px!important}
+.ask.nudge{color:var(--gold)!important}
+.pick{display:flex;gap:14px;margin-top:8px}
+.pick button{font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.4vw,13px);min-height:44px;padding:0 18px;background:#2E2650;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 #000;cursor:pointer}
+.pick button.sel{background:var(--gold);color:#120E1F}
+.pick button:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+.camnote{position:absolute;bottom:6px;left:0;right:0;font-size:clamp(12px,1.5vw,15px);color:var(--dim);text-shadow:1px 1px 0 #000}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.panel{margin-top:14px;background:var(--panel);border:4px solid var(--ink);box-shadow:0 0 0 4px #000,inset 0 0 0 4px #000;
+  min-height:150px;padding:14px 18px 14px;position:relative;font-size:clamp(20px,2.6vw,27px);line-height:1.15}
+.name{display:inline-block;font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.2vw,12px);padding:5px 8px;margin-bottom:8px;background:var(--ink);color:var(--panel)}
+.text{white-space:pre-wrap;min-height:2.3em}
+.text.narr{color:#C9BCE0;font-style:italic}
+.more{position:absolute;right:14px;bottom:8px;color:var(--gold)}
+.choices{list-style:none;margin:2px 0 0;padding:0}
+.choices li{padding:3px 6px 3px 26px;position:relative;cursor:pointer}
+.choices li.sel{background:#2E2650;color:var(--gold)}
+.choices li.sel::before{content:"▶";position:absolute;left:6px}
+.choices li .h{color:var(--pink)}
+.idle{color:var(--dim)}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.pad{display:flex;gap:10px}
+.btn{font-family:"Press Start 2P",monospace;background:#2E2650;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 #000;
+  width:58px;height:50px;font-size:16px;touch-action:none;cursor:pointer}
+.btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn.a{background:var(--pink);width:64px}
+.keys{color:var(--dim);font-size:20px;text-align:center;flex:1}
+.mute{background:none;border:none;color:var(--dim);font-family:"VT323";font-size:20px;cursor:pointer}
+/* note overlay */
+.overlay{position:absolute;inset:0;background:rgba(10,8,20,.78);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.overlay.on{opacity:1;pointer-events:auto}
+.paper{background:#FFE97A;color:#2B2320;padding:3% 4%;width:min(86%,560px);max-height:94%;overflow:auto;box-shadow:6px 6px 0 #000;transform:rotate(-1.5deg);
+  font-size:clamp(13px,1.85vw,20px);line-height:1.05;border:3px solid #2B2320}
+.paper.folding>*{visibility:hidden}
+.paper h2{font-family:"Press Start 2P",monospace;font-size:clamp(9px,1.4vw,14px);margin:0 0 10px}
+.paper ol{margin:0;padding-left:1.4em}
+.paper li{margin-bottom:.2em}
+.paper li .took{color:#C8402F;font-size:.85em;margin-left:.4em}
+.paper li.gone .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#C8402F;opacity:.65}
+.paper li.kept .t{color:#2F7A4E;font-weight:bold}
+.paper li.kept .t::after{content:" ✓ kept"}
+.paper .ok{display:block;margin:12px auto 0;font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.2vw,11px);background:#2B2320;color:#FFE97A;border:none;padding:9px 12px;cursor:pointer}
+.end{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.2s;padding:5%}
+.end.on{opacity:1;pointer-events:auto}
+.end .stats{display:flex;gap:8%;justify-content:center;width:100%;margin-bottom:5%}
+.end .num{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.4vw,32px);color:var(--gold)}
+.end .lab{font-size:clamp(14px,2vw,20px);color:var(--dim);margin-top:6px}
+.end .close{font-size:clamp(20px,3vw,32px);line-height:1.2;max-width:90%}
+.end h3{font-family:"Press Start 2P",monospace;font-size:clamp(12px,2vw,18px);color:var(--pink);margin:6% 0 3%}
+.end button{font-family:"Press Start 2P",monospace;font-size:clamp(8px,1.2vw,11px);background:var(--ink);color:#000;border:none;padding:10px 14px;cursor:pointer}
+/* debug: add ?debug to the address */
+#debug{position:fixed;right:8px;bottom:8px;background:rgba(0,0,0,.85);color:#fff;font:12px monospace;padding:8px;display:none;z-index:9;max-width:340px}
+#debug video{width:320px;display:block;margin-bottom:6px;transform:scaleX(-1)}
+#debug .sw{display:inline-block;width:12px;height:12px;vertical-align:middle;border:1px solid #fff;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="console">
+  <div class="screen" id="screen">
+    <canvas id="c" width="240" height="135"></canvas>
+    <div class="hud" id="hud"><span id="clock">07:00 · YOUR ROOM</span><span><span class="heart">♥</span> <span id="pleased">0</span> PLEASED</span></div>
+    <div class="overlay" id="overlay"><div class="paper" id="paper"></div></div>
+    <div class="fade" id="fade"><div class="card-time" id="ctime"></div><div class="card-place" id="cplace"></div></div>
+    <div class="end" id="end"></div>
+    <div class="title" id="title">
+      <h1>NEED TO<br><span>PLEASE</span></h1>
+      <p>a day of your life</p>
+      <p class="ask" id="ask">who are you today?</p>
+      <div class="pick" id="pick"><button type="button" data-g="girl" aria-pressed="false">GIRL</button><button type="button" data-g="boy" aria-pressed="false">BOY</button></div>
+      <div class="loader" id="loader" aria-live="polite">
+        <div class="bar" role="progressbar" aria-label="Loading"><i id="barFill"></i></div>
+        <div class="loadtext" id="loadText">loading…</div>
+      </div>
+      <p class="blink" id="startHint" style="margin-top:22px" hidden>▶ press SPACE or tap to start</p>
+      <div class="camnote">This game uses your camera. Nothing is recorded or saved.</div>
+    </div>
+  </div>
+  <div class="panel" id="panel"><div class="idle">…</div></div>
+  <div class="controls">
+    <div class="pad"><button class="btn" id="bl" aria-label="walk left">◀</button><button class="btn" id="br" aria-label="walk right">▶</button></div>
+    <div class="keys">← → walk · E / SPACE talk &amp; continue</div>
+    <button class="mute" id="mute">♪ sound on</button>
+    <button class="btn a" id="ba" aria-label="action">A</button>
+  </div>
+</div>
+<div id="debug"><video id="cam" playsinline muted></video><canvas id="dbgCanvas" style="width:320px;display:block;margin-bottom:6px"></canvas><div id="dbgText">reading…</div></div>
+<canvas id="probe" hidden></canvas>
+
+<script src="face-api.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';document.head.appendChild(s)"></script>
+<script>
+/* =========================================================
+   CONTENT — the 8 plans and who takes them (swap in survey data)
+   ========================================================= */
+const PLANS = [
+  {plan:"morning run",                    took:"Mum's doctor appointment", people:1},
+  {plan:"finally work on MY project",     took:"the boss's slides",        people:1},
+  {plan:"ramen for lunch",                took:"'whatever you guys want!'",people:3},
+  {plan:"one hot coffee in peace",        took:"Réka's bad day",           people:1},
+  {plan:"a lazy weekend, zero plans",     took:"moving boxes + Sunday lunch", people:14},
+  {plan:"a quiet night on the sofa",      took:"Dóri's birthday party",    people:1},
+  {plan:"wear my yellow top",             took:"three opinions",           people:3},
+  {plan:"post a photo that looks like me",took:"1,284 strangers",          people:1284},
+  {plan:"8 hours of sleep",               took:"'quick q 🙏'",             people:1},
+];
+
+/* =========================================================
+   PIXEL HELPERS
+   ========================================================= */
+const cv=document.getElementById("c"), ctx=cv.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+const W=240,H=135,FLOOR=112;
+const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+const $=id=>document.getElementById(id);
+
+const GIRL=[
+".....hhhh.....",
+"...hhhhhhhh...",
+"..hhhhhhhhhh..",
+".hhhhssssshh..",
+".hhhsssssssh..",
+".hhhsssessess.",
+".hhhsssssssss.",
+".hhhsssssmsss.",
+".hhhhsssssssh.",
+".hhhhhhsssshh.",
+".hhhttttttthh.",
+".hhtttttttttt.",
+"..sttttttttts.",
+"..sttttttttts.",
+"..sttttttttts.",
+"...tttttttt...",
+"...pppppppp...",
+"...pppppppp...",
+"...ppp..ppp...",
+"...ppp..ppp...",
+"...ppp..ppp...",
+"...bbb..bbbb.."];
+const GUY=[
+"....hhhhhh....",
+"...hhhhhhhh...",
+"..hhhhhhhhhh..",
+"..hhhssssssh..",
+"..hhssssssss..",
+"..hhsssessess.",
+"..hsssssssss..",
+"..hssssssmss..",
+"...ssssssss...",
+".....ssss.....",
+"...tttttttt...",
+"..tttttttttt..",
+...GIRL.slice(12)];
+const WALK=["..ppp...ppp...","..ppp....ppp..",".ppp.....ppp..",".bbb.....bbbb."];
+const withWalk=m=>[...m.slice(0,m.length-4),...WALK];
+const HEART=["hh.hh","hhhhh",".hhh.","..h.."];
+
+function sprite(map,pal,cx,y,flip){
+  const w=map[0].length,x0=Math.round(cx-w/2);
+  for(let r=0;r<map.length;r++)for(let c=0;c<w;c++){const ch=map[r][c];if(ch==="."||!pal[ch])continue;
+    ctx.fillStyle=pal[ch];ctx.fillRect(flip?x0+(w-1-c):x0+c,Math.round(y)+r,1,1);}
+}
+// tiny 3x5 font for signs
+const F={A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",Y:"101101010010010",Z:"111001010100111","!":"010010010000010"," ":"000000000000000","0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111",":":"000010000010000",".":"000000000000010"};
+function txt(s,x,y,c,k=1){for(const ch of s){const g=F[ch]||F[" "];for(let i=0;i<15;i++)if(g[i]==="1")px(x+(i%3)*k,y+(i/3|0)*k,k,k,c);x+=4*k;}}
+
+function hex2rgb(h){h=h.replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+function desat(h,f){const[r,g,b]=hex2rgb(h);const l=.3*r+.59*g+.11*b;const m=v=>Math.round(v+(l-v)*f);return`rgb(${m(r)},${m(g)},${m(b)})`}
+
+/* =========================================================
+   YOUR CHARACTER — filled in by the camera check-up on the title screen
+   (if there is no camera, the original character is used)
+   ========================================================= */
+const SKIN=["#F7DCC4","#EBBF9A","#E8B996","#D49C72","#B27650","#8A5535","#5E3A24"];
+const HAIR={black:"#2B2320",darkbrown:"#5A3B2A",brown:"#8C5A3C",blond:"#E3B341",red:"#C8402F",grey:"#C9C4BC"};
+let CHAR={skin:"#E8B996",hair:"#5A3B2A",hairLength:"long",age:"young adult",gender:null,source:"default"};
+let PMAP=GIRL,PWALK=withWalk(GIRL);
+let pickedGender=null;            // chosen by the player on the title screen
+function buildPlayer(){
+  const g=pickedGender||"girl";
+  const camLen=CHAR.source==="default"?null:CHAR.hairLength;   // no camera → hair follows the chosen gender
+  const long=camLen?camLen==="long":g==="girl";
+  let head;
+  if(camLen==="bald"){                       // skin on top; keeps hair at the sides if seen there
+    head=GUY.slice(0,12).map((r,i)=>i<3?r.replace(/h/g,"s"):(i<8&&!CHAR.hairSides)?r.replace(/h/g,"s"):r);
+  }
+  else if(g==="girl")head=long?GIRL.slice(0,12):[...GIRL.slice(0,9),...GUY.slice(9,12)];   // long hair or a bob
+  else{head=GUY.slice(0,12);if(long)head=head.map((r,i)=>{if(i<3||i>10)return r;const a=[...r];a[1]="h";if(a[2]===".")a[2]="h";return a.join("")})}
+  let m=[...head,...GIRL.slice(12)];
+  if(CHAR.age==="middle-aged")m[1]=m[1].slice(0,4)+"gg"+m[1].slice(6);   // a grey streak
+  if(CHAR.age==="child")m=m.filter((_,i)=>i!==14&&i!==17);                // a bit shorter
+  PMAP=m;PWALK=withWalk(m);
+}
+
+/* =========================================================
+   PALETTES
+   ========================================================= */
+const base={e:"#2B2320",m:"#B5523B",s:"#E8B996"};
+const P=(o)=>({...base,...o});
+const PAL={
+  mum:P({h:"#B8B2AA",t:"#9C6BB0",p:"#5A4E66",b:"#3A2E2A"}),
+  boss:P({h:"#2B2320",t:"#F4F4F4",p:"#2F3550",b:"#1D1830",s:"#D9A57F"}),
+  dori:P({h:"#E9805F",t:"#4FB3A9",p:"#2F3550",b:"#F4F4F4"}),
+  bence:P({h:"#8C5A3C",t:"#5B7FA8",p:"#3A3A3A",b:"#E9805F",s:"#C98F6A"}),
+  lili:P({h:"#2B2320",t:"#E9805F",p:"#5A4E66",b:"#2B2320"}),
+  reka:P({h:"#C8402F",t:"#8E9A6B",p:"#3B4A6B",b:"#2B2320"}),
+  guest1:P({h:"#E3B341",t:"#B07CC6",p:"#2B2320",b:"#2B2320"}),
+  guest2:P({h:"#3A2E2A",t:"#E9805F",p:"#2F3550",b:"#F4F4F4",s:"#A8724F"}),
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let S, rooms, room, player, particles=[], busy=false, started=false, ready=false, keys={}, tNow=0;
+function newState(){
+  S={ri:0,pleased:0,upset:0,result:[],shirt:"#F2C230",yes:0,
+     f:{shoes:true,pile:false,ramenOn:true,coffeeHot:true,weekendFree:true,phoneLR:true,nightPhone:true,photo:false}};
+  particles=[];
+}
+function playerPal(){
+  const f=S?Math.min(.85,S.yes*.11):0;
+  const p={h:CHAR.age==="old"?HAIR.grey:CHAR.hair,g:HAIR.grey,s:CHAR.skin,e:"#2B2320",m:"#B5523B",t:S?S.shirt:"#F2C230",p:"#3B4A6B",b:"#E9805F"};
+  for(const k in p)p[k]=desat(p[k],f);return p;
+}
+
+/* =========================================================
+   ROOMS (backgrounds)
+   ========================================================= */
+function floor(c1,c2){px(0,FLOOR,W,H-FLOOR,c1);for(let x=0;x<W;x+=16)px(x+((x/16)%2?8:0),FLOOR+6,1,4,c2);px(0,FLOOR+11,W,1,c2);px(0,FLOOR-2,W,2,c2)}
+function door(x,c){px(x,62,20,50,"#2B2320");px(x+2,64,16,48,c);px(x+14,88,2,2,"#FFD25E")}
+function windowF(x,y,w,h,sky){px(x-2,y-2,w+4,h+4,"#F7F1E6");sky(x,y,w,h);px(x+w/2-1,y,2,h,"#F7F1E6");px(x,y+h/2-1,w,2,"#F7F1E6");px(x-3,y+h+2,w+6,3,"#D9C7A6")}
+function glow(x,y){if(Math.floor(tNow*3)%2)px(x-1,y-1,1,1,"#FFF")}
+
+function bedroom(night){
+  const wall=night?"#3B3563":"#F3D9B1",line=night?"#342E58":"#EACB9F";
+  px(0,0,W,FLOOR,wall);for(let x=6;x<W;x+=12)px(x,0,1,FLOOR,line);
+  floor(night?"#4A3A55":"#B07A4F",night?"#3C2E47":"#8C5A3C");
+  windowF(124,34,40,36,(x,y,w,h)=>{
+    if(night){px(x,y,w,h,"#1B1838");[[4,5],[30,8],[16,22],[34,28],[8,30]].forEach(([a,b])=>px(x+a,y+b,1,1,"#FFF"));px(x+26,y+4,6,6,"#F3EAC0");px(x+28,y+4,4,4,"#1B1838")}
+    else{px(x,y,w,h,"#FFD9A0");px(x,y+12,w,12,"#FFB98A");px(x,y+24,w,12,"#F7A07A");px(x+12,y+20,10,8,"#FFF1C9")}
+  });
+  // bed
+  px(6,72,6,40,"#7A4A30");px(6,94,66,16,"#8C5A3C");px(10,88,60,8,"#F7F1E6");px(26,86,44,12,night?"#B5523B":"#E9805F");px(26,86,44,2,night?"#C8604A":"#F19B7E");px(12,84,14,6,"#FFFFFF");
+  // nightstand + phone
+  px(72,98,14,14,"#A0673F");px(73,99,12,2,"#B88053");
+  if(night){px(76,92,6,2,"#FFE7A0");px(78,86,2,6,"#D9C7A6");px(74,82,10,5,"#FFD25E")} // lamp
+  if(!night&&S.f.morningPhone){                 // morning: the phone lights up, buzzes, messages pile up
+    const since=tNow-S.f.morningPhone,sh=Math.floor(tNow*14)%2;
+    ctx.fillStyle=`rgba(154,230,255,${.18+.12*(Math.floor(tNow*4)%2)})`;ctx.fillRect(70,88,18,12);
+    px(75+sh,95,8,3,"#2B2320");px(76+sh,96,6,1,Math.floor(tNow*4)%2?"#FFFFFF":"#9AE6FF");
+    const n=Math.min(4,1+Math.floor(since/.6));
+    for(let i=0;i<n;i++){const y=86-i*7;px(72+(i%2)*4,y,11,5,"#FFFFFF");px(73+(i%2)*4,y+1,6,1,"#9C8FB5");px(73+(i%2)*4,y+3,4,1,"#9C8FB5");px(81+(i%2)*4,y-1,3,3,"#FF4F7B")}
+  }else px(76,96,6,2,night&&S.f.nightPhone?(Math.floor(tNow*4)%2?"#9AE6FF":"#4FB3A9"):"#2B2320");
+  // note
+  const nx=92,ny=54;if(!S.f.noteInPocket){px(nx,ny,11,11,"#FFE97A");px(nx,ny,11,1,"#F2C230");for(let i=0;i<4;i++)px(nx+2,ny+3+i*2,7-(i%2)*2,1,"#B59A3A")}
+  // rug, plant
+  px(98,FLOOR+3,46,5,night?"#5E4C7A":"#C9A3E0");
+  px(184,100,10,12,"#C97B5A");px(182,90,4,10,"#5E8F57");px(188,86,4,14,"#6FA866");px(192,92,4,8,"#5E8F57");
+  door(214,night?"#6B4A5E":"#A0673F");
+  if(night){ctx.fillStyle="rgba(20,16,50,.25)";ctx.fillRect(0,0,W,H)}
+}
+function kitchen(){
+  px(0,0,W,FLOOR,"#D7E9DC");for(let y=46;y<FLOOR;y+=8)px(0,y,96,1,"#BFD8C7");for(let x=0;x<96;x+=8)px(x,46,1,FLOOR-46,"#BFD8C7");
+  floor("#C9B79C","#A8957A");
+  px(0,24,64,20,"#8C6A4F");px(2,26,29,16,"#A3805F");px(33,26,29,16,"#A3805F");
+  px(0,86,70,26,"#8C6A4F");px(0,84,72,4,"#EDE3D2");px(8,80,18,4,"#2B2320");px(40,78,10,6,"#C8402F");
+  windowF(76,30,30,28,(x,y,w,h)=>{px(x,y,w,h,"#BDE6F7");px(x+4,y+6,8,3,"#FFF")});
+  px(104,94,52,4,"#C97B5A");px(108,98,3,14,"#A0673F");px(148,98,3,14,"#A0673F");px(118,90,5,4,"#F7F1E6");px(132,91,8,3,"#FFD25E");
+  px(166,56,24,56,"#F4F4F4");px(166,76,24,1,"#C9C9C9");px(186,62,2,8,"#9E9E9E");px(186,80,2,10,"#9E9E9E");
+  door(212,"#5B7FA8");
+  if(S.f.shoes){px(196,107,7,4,"#E9805F");px(196,106,3,1,"#E9805F");px(196,110,8,1,"#FFF");px(204,108,6,3,"#E9805F");px(204,110,7,1,"#FFF")}
+}
+function office(){
+  px(0,0,W,FLOOR,"#DCE2EC");floor("#7E8798","#6A7283");
+  px(14,16,212,58,"#9FB3C8");px(14,16,212,58,"#9FB3C8");
+  [[18,40,20],[40,30,16],[58,46,22],[82,24,18],[102,38,24],[128,28,14],[144,44,20],[166,32,22],[190,40,16],[208,26,16]].forEach(([x,y,w],i)=>{px(x,16+y,w,58-y,i%2?"#6E84A0":"#7C93B0");for(let yy=y+4;yy<54;yy+=6)for(let xx=2;xx<w-2;xx+=5)px(x+xx,16+yy,2,2,"#C9D6E6")});
+  for(let x=14;x<=226;x+=53)px(x,16,2,58,"#F4F4F4");px(14,16,214,2,"#F4F4F4");px(14,72,214,3,"#F4F4F4");
+  // your desk
+  px(26,92,64,4,"#8C6A4F");px(30,96,3,16,"#6E5440");px(84,96,3,16,"#6E5440");
+  px(44,76,24,15,"#2B2320");px(46,78,20,11,"#4FB3A9");px(54,91,4,2,"#2B2320");
+  px(24,62,46,10,"#F7F1E6");px(24,62,46,1,"#C9C9C9");txt("MY PROJECT",26,64,"#5B7FA8");
+  if(S.f.pile){for(let i=0;i<6;i++){px(22+(i%2)*3,56+i*3,50,4,"#FFFFFF");px(26+(i%2)*3,57+i*3,30,1,"#9FB3C8")}px(28,88,30,4,"#FFFFFF");px(30,85,26,3,"#F4F4F4")}
+  // boss desk
+  px(168,92,56,4,"#8C6A4F");px(172,96,3,16,"#6E5440");px(218,96,3,16,"#6E5440");px(196,80,20,12,"#2B2320");px(198,82,16,8,"#9FB3C8");
+  px(110,100,10,12,"#C97B5A");px(108,88,4,12,"#5E8F57");px(114,84,4,16,"#6FA866");
+}
+function street(){
+  px(0,0,W,FLOOR,"#9FD3F0");px(30,10,20,4,"#FFF");px(34,7,12,3,"#FFF");px(160,14,26,4,"#FFF");px(166,11,12,3,"#FFF");
+  [[0,30,44,"#D9B8A0"],[96,22,48,"#C9A3B6"],[196,34,44,"#B8C7A0"]].forEach(([x,y,w,c])=>{px(x,y,w,FLOOR-y,c);for(let yy=y+6;yy<60;yy+=10)for(let xx=4;xx<w-4;xx+=10)px(x+xx,yy,5,6,"#F4E9DA")});
+  floor("#B3ABA5","#9A928C");
+  // ramen shop
+  px(8,58,82,54,"#F3E2C7");for(let i=0;i<10;i++)px(8+i*8.2,54,8,8,i%2?"#FFF":"#C8402F");px(8,62,82,2,"#8C3A2C");
+  px(26,40,46,12,"#2B2320");txt("RAMEN",30,44,S.f.ramenOn?"#FFD25E":"#5A4E66");
+  if(S.f.ramenOn&&Math.floor(tNow*2)%2)px(24,38,50,1,"#FFD25E");
+  px(14,72,30,26,"#9FD3F0");px(18,90,8,4,"#F7F1E6");px(20,88,4,2,"#E9B04F");px(54,70,20,42,"#7A4A30");
+  // lamp post
+  px(116,40,3,72,"#3A3A3A");px(110,36,15,5,"#3A3A3A");
+  // pizza shop
+  px(138,58,96,54,"#F4F4F4");for(let i=0;i<12;i++)px(138+i*8,54,8,8,i%2?"#FFF":"#4E9A5B");px(138,62,96,2,"#2F6B3C");
+  px(160,40,50,12,"#2B2320");txt("PIZZA",172,44,"#FFFFFF");
+  px(144,70,26,24,"#BDE6F7");px(206,70,20,42,"#7A4A30");
+}
+function breakroom(){
+  px(0,0,W,FLOOR,"#F1E3C8");for(let y=8;y<FLOOR;y+=10)px(0,y,W,1,"#E8D6B4");floor("#9AA59A","#7F8A7F");
+  px(40,22,150,22,"#8C6A4F");for(let x=42;x<188;x+=37)px(x,24,35,18,"#A3805F");
+  px(40,88,160,24,"#8C6A4F");px(38,86,164,4,"#EDE3D2");
+  px(70,68,18,18,"#2B2320");px(72,70,14,6,"#5A4E66");px(76,80,6,4,"#C9C9C9");
+  // cup
+  const cold=!S.f.coffeeHot;px(118,79,7,7,cold?"#C9D6E6":"#FFFFFF");px(125,81,2,3,cold?"#C9D6E6":"#FFFFFF");px(119,80,5,2,cold?"#6E7C8F":"#6B3E26");
+  if(!cold){const o=Math.floor(tNow*3)%2;px(119+o,74,1,3,"#FFFFFF");px(122-o,72,1,4,"#FFFFFF")}
+  px(208,52,26,60,"#F4F4F4");px(230,62,2,10,"#9E9E9E");
+  px(10,50,16,16,"#F7F1E6");px(9,49,18,1,"#2B2320");px(17,52,1,6,"#2B2320");px(17,57,4,1,"#2B2320");
+}
+function living(){
+  px(0,0,W,FLOOR,"#E9B9A0");for(let x=0;x<W;x+=20)px(x,0,10,FLOOR,"#E4B096");floor("#8C5A3C","#6E4530");
+  windowF(16,26,34,40,(x,y,w,h)=>{px(x,y,w,h,"#F7A07A");px(x,y,w,12,"#C97BA0");px(x,y+28,w,12,"#FFC48A");px(x+10,y+24,10,6,"#FFE7A0")});
+  // sofa
+  px(36,80,74,10,"#4C6C93");px(32,88,82,16,"#5B7FA8");px(30,84,8,24,"#4C6C93");px(108,84,8,24,"#4C6C93");px(36,104,4,8,"#2B2320");px(106,104,4,8,"#2B2320");px(44,84,16,6,"#E9805F");
+  // phone on sofa
+  px(78,85,7,3,S.f.phoneLR?(Math.floor(tNow*4)%2?"#9AE6FF":"#4FB3A9"):"#2B2320");
+  // calendar
+  px(122,44,26,26,"#FFFFFF");px(122,44,26,5,"#C8402F");for(let r=0;r<4;r++)for(let c=0;c<7;c++){const we=c>=5&&r===2;px(124+c*3.3,51+r*4.5,2,3,we?(S.f.weekendFree?"#6FA866":"#E9805F"):"#C9C9C9")}
+  // mirror
+  px(164,40,24,70,"#D9C7A6");px(166,42,20,66,"#CFE0E6");px(168,46,6,30,"#E6F0F3");
+  const pp=playerPal();px(172,70,8,10,pp.t);px(172,60,8,8,pp.h);px(173,62,6,6,pp.s);px(172,80,8,10,pp.p);
+  px(162,108,28,4,"#B8A27F");
+  door(214,"#7A4A30");
+  ctx.fillStyle="rgba(120,40,90,.12)";ctx.fillRect(0,0,W,H);
+}
+function party(){
+  px(0,0,W,FLOOR,"#2A1F45");floor("#1D1830","#120E1F");
+  for(let i=0;i<12;i++){const c=["#FF4F7B","#FFD25E","#4FB3A9","#B07CC6"][(i+Math.floor(tNow*3))%4];px(i*20+8,(i%2?20:24)+2,4,4,c);px(i*20,i%2?20:24,20,1,"#5A4E66")}
+  for(let x=0;x<W;x+=24){const on=(x/24+Math.floor(tNow*2))%3===0;px(x,FLOOR,24,H-FLOOR,on?"#3A2F5C":"#1D1830")}
+  windowF(24,36,30,30,(x,y,w,h)=>{px(x,y,w,h,"#1B1838");px(x+6,y+8,1,1,"#FFF");px(x+20,y+16,1,1,"#FFF")});
+  px(196,90,30,4,"#8C6A4F");px(200,94,3,18,"#6E5440");px(220,94,3,18,"#6E5440");px(202,84,3,6,"#FF4F7B");px(208,85,3,5,"#FFD25E");px(214,84,3,6,"#4FB3A9");
+  // speaker
+  px(4,80,16,32,"#120E1F");px(8,86,8,8,"#3A2F5C");px(8,98,8,8,"#3A2F5C");
+}
+
+/* =========================================================
+   DIALOGUE
+   ========================================================= */
+const panel=$("panel");
+let dlg={resolve:null,typing:false,full:"",n:0,timer:null,choices:null,sel:0};
+const COLORS={MUM:"#C99BDB",BOSS:"#9FB3C8",DÓRI:"#4FB3A9",BENCE:"#8FB3E0",LILI:"#E9805F",RÉKA:"#E07A6A","AUNT KATI":"#FFB98A","COUSIN MARCI":"#FFD25E",YOU:"#FFD25E",NOTE:"#FFE97A"};
+function say(name,text){
+  return new Promise(res=>{
+    clearInterval(dlg.timer);dlg.resolve=res;dlg.choices=null;dlg.full=text;dlg.n=0;dlg.typing=true;
+    panel.innerHTML="";
+    if(name){const n=document.createElement("div");n.className="name";n.textContent=name;n.style.background=COLORS[name]||"#F3EAF7";panel.append(n)}
+    const t=document.createElement("div");t.className="text"+(name?"":" narr");panel.append(t);
+    const more=document.createElement("div");more.className="more blink";more.textContent="▼";more.style.visibility="hidden";panel.append(more);
+    dlg.timer=setInterval(()=>{dlg.n++;t.textContent=text.slice(0,dlg.n);if(dlg.n%3===0&&text[dlg.n-1]!==" ")blip(name?520:380,.025);
+      if(dlg.n>=text.length){clearInterval(dlg.timer);dlg.typing=false;more.style.visibility="visible"}},26);
+    dlg.finish=()=>{clearInterval(dlg.timer);dlg.typing=false;t.textContent=text;more.style.visibility="visible"};
+  });
+}
+function choose(opts,prompt){
+  return new Promise(res=>{
+    dlg.resolve=res;dlg.choices=opts;dlg.sel=0;dlg.typing=false;
+    panel.innerHTML="";
+    if(prompt){const p=document.createElement("div");p.className="text narr";p.style.minHeight="0";p.textContent=prompt;panel.append(p)}
+    const ul=document.createElement("ul");ul.className="choices";panel.append(ul);
+    opts.forEach((o,i)=>{const li=document.createElement("li");li.innerHTML=i===0?`<span class="h">♥</span> ${o}`:o;
+      li.onmouseenter=()=>{dlg.sel=i;drawChoices()};li.onclick=()=>{dlg.sel=i;advance()};ul.append(li)});
+    drawChoices();
+  });
+}
+function drawChoices(){panel.querySelectorAll(".choices li").forEach((li,i)=>li.classList.toggle("sel",i===dlg.sel))}
+function advance(){
+  if(!dlg.resolve)return;
+  if(dlg.typing){dlg.finish();return}
+  const r=dlg.resolve;dlg.resolve=null;
+  if(dlg.choices){blip(700,.06);const s=dlg.sel;dlg.choices=null;r(s)}else{blip(300,.03);r()}
+}
+function idlePanel(msg){panel.innerHTML=`<div class="idle">${msg||"← → walk around · E / SPACE / A to talk"}</div>`}
+
+/* =========================================================
+   SOUND (tiny square-wave blips)
+   ========================================================= */
+let ac=null,muted=false;
+function blip(f,d,type="square",vol=.03){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d+.05);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.06)}catch(e){}}
+function chime(){[660,880,1100].forEach((f,i)=>setTimeout(()=>blip(f,.12,"square",.035),i*90))}
+function sad(){[330,262].forEach((f,i)=>setTimeout(()=>blip(f,.2,"triangle",.06),i*160))}
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"♪ sound off":"♪ sound on"};
+
+/* =========================================================
+   CHOICE LOGIC
+   ========================================================= */
+function hearts(x){for(let i=0;i<5;i++)particles.push({x:x+(Math.random()*16-8),y:80-Math.random()*6,v:12+Math.random()*10,life:1.4})}
+function countTo(to){const el=$("pleased"),from=+(el.dataset.v||0),t0=performance.now();
+  (function st(t){const p=Math.min(1,(t-t0)/900),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString("en");if(p<1)requestAnimationFrame(st);else el.dataset.v=to})(t0)}
+async function decide(i,opts,npcX,prompt){
+  const c=await choose(opts,prompt);
+  const yes=c===0;S.result[i]=yes;
+  if(yes){S.yes++;S.pleased+=PLANS[i].people;countTo(S.pleased);hearts(npcX);chime()}else{S.upset+=PLANS[i].people;sad()}
+  return yes;
+}
+
+
+/* =========================================================
+   CLIPS — short, non-interactive scenes that play after a "yes"
+   ========================================================= */
+let cut=null;
+async function cutscene(draw,caption,dur=3800){
+  busy=true;
+  panel.innerHTML=`<div class="text narr">${caption}</div>`;
+  $("ctime").textContent="";$("cplace").textContent="";
+  $("fade").classList.add("on");await wait(450);
+  cut={draw,t0:performance.now(),dur};$("hud").style.opacity=0;
+  $("fade").classList.remove("on");await wait(dur);
+  $("fade").classList.add("on");await wait(450);
+  cut=null;$("hud").style.opacity=1;$("fade").classList.remove("on");await wait(300);
+}
+function head(x,y,hair,skin){px(x,y,6,2,hair);px(x,y+2,1,4,hair);px(x+1,y+2,5,4,skin);px(x+3,y+3,1,1,"#2B2320");px(x+5,y+3,1,1,"#2B2320")}
+const step=n=>Math.floor(tNow*n)%2;
+
+function cDrive(t){            // driving Mum to the doctor
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#9FD3F0");
+  const o=t*260;
+  for(let i=0;i<8;i++){const x=((i*52-o)%416+416)%416-60,h=30+(i*17)%26,c=["#D9B8A0","#C9A3B6","#B8C7A0","#E3C9A8"][i%4];
+    px(x,82-h,44,h,c);for(let yy=82-h+6;yy<76;yy+=10)for(let xx=4;xx<40;xx+=10)px(x+xx,yy,5,6,"#F4E9DA")}
+  if(t>.5){const sx=W-(t-.5)/.5*150;px(sx,26,74,56,"#F4F4F4");px(sx+33,30,4,10,"#C8402F");px(sx+30,33,10,4,"#C8402F");txt("DOCTOR",sx+14,46,"#2B2320");px(sx+28,62,18,20,"#5B7FA8")}
+  px(0,82,W,4,"#B3ABA5");px(0,86,W,H-86,"#4A4A55");
+  const off=(t*700)%24;for(let x=-24;x<W+24;x+=24)px(x-off,110,12,2,"#F3EAF7");
+  const cx=86,cy=84+step(10);
+  px(cx+10,cy,30,9,"#C8402F");px(cx+12,cy+1,12,7,"#BDE6F7");px(cx+26,cy+1,12,7,"#BDE6F7");
+  head(cx+13,cy+2,"#B8B2AA","#E8B996");head(cx+28,cy+2,pp.h,pp.s);
+  px(cx,cy+8,52,12,"#C8402F");px(cx,cy+8,52,1,"#E0644F");px(cx+50,cy+11,2,3,"#FFD25E");px(cx,cy+12,2,3,"#FF4F7B");
+  px(cx+6,cy+18,9,7,"#1D1830");px(cx+37,cy+18,9,7,"#1D1830");px(cx+9,cy+20,3,3,"#9E9E9E");px(cx+40,cy+20,3,3,"#9E9E9E");
+}
+function cRun(t){              // your morning run (the "no" to Mum)
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#9FD3F0");px(0,40,W,30,"#BFE3F2");px(0,58,W,20,"#FFE3B5");
+  px(176,30-Math.round(t*8),14,14,"#FFD25E");px(178,28-Math.round(t*8),10,1,"#FFE7A0");
+  const hill=(t*40)%240;for(const o of[0,240]){px(o-hill,66,140,30,"#8FC88A");px(o-hill+110,72,150,24,"#7DB879")}
+  px(0,90,W,FLOOR-90,"#6FA866");
+  for(let i=0;i<6;i++){const x=((i*64-t*320)%384+384)%384-40;px(x+8,64,4,34,"#7A4A30");px(x,46,20,20,"#5E8F57");px(x+3,42,14,6,"#6FA866");px(x+5,50,4,3,"#7DB879")}
+  floor("#E3C9A8","#C9A97E");
+  const run=Math.floor(tNow*10)%2,bob=run;
+  sprite(run?PWALK:PMAP,pp,96,FLOOR-PMAP.length-bob,false);
+  if(t>.65){const y=FLOOR-PMAP.length-14,shake=Math.floor(tNow*12)%2;   // …mostly
+    px(88+shake,y,17,9,"#FFFFFF");px(95,y+9,3,2,"#FFFFFF");txt("MUM",90+shake,y+2,"#2B2320");px(103+shake,y-1,3,3,"#FF4F7B")}
+}
+function cRamen(t){            // ramen after all (the "no" to pizza)
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#F3E2C7");for(let x=0;x<W;x+=16)px(x,0,1,FLOOR,"#E8D2B0");
+  floor("#8C5A3C","#6E4530");
+  for(let i=0;i<30;i++)px(i*8,0,8,18,i%2?"#FFFFFF":"#C8402F");px(0,18,W,2,"#8C3A2C");
+  [40,120,200].forEach((x,i)=>{const sw=Math.round(Math.sin(tNow*2+i));px(x+sw,20,1,6,"#2B2320");px(x-5+sw,26,12,12,"#E0644F");px(x-5+sw,30,12,1,"#B5523B");px(x-5+sw,34,12,1,"#B5523B");px(x-1+sw,38,4,2,"#2B2320")});
+  px(56,40,46,12,"#2B2320");txt("RAMEN",62,44,"#FFD25E");
+  px(150,40,60,26,"#BDE6F7");px(150,52,60,1,"#F7F1E6");
+  const xs=[80,110,136,162],top=70;
+  sprite(PMAP,pp,xs[0],top+(22-PMAP.length),false);
+  sprite(GIRL,PAL.dori,xs[1],top,false);sprite(GUY,PAL.bence,xs[2],top,false);sprite(GIRL,PAL.lili,xs[3],top+(Math.floor(tNow*1.5)%2),false);
+  px(50,86,160,4,"#A3805F");px(50,90,160,22,"#6E5440");px(50,90,160,1,"#5A4434");
+  for(let x=60;x<210;x+=30)px(x,100,8,12,"#C8402F");
+  const bowl=(x,y,level)=>{px(x-6,y,12,5,"#C8402F");px(x-5,y+4,10,1,"#8C3A2C");px(x-5,y,10,1,"#F4E9DA");if(level)px(x-5,y+1,10,1,"#E9B04F")};
+  xs.slice(1).forEach((x,i)=>{bowl(x,81,1);const o=Math.floor(tNow*3+i)%2;px(x+7+o,76,1,4,"#FFFFFF");px(x+10-o,75,1,4,"#FFFFFF")});
+  // you: bowl lifted to your mouth, slurping
+  const mouthY=top+(22-PMAP.length)+7,slurp=Math.floor(tNow*6)%2;
+  bowl(xs[0]+3,mouthY+3,t<.85?1:0);
+  if(t<.85){px(xs[0]+2,mouthY+slurp,1,3,"#F2D98A");px(xs[0]+4,mouthY+1-slurp,1,3,"#F2D98A")}
+  px(xs[0]+7,mouthY-4,1,8,"#A0673F");px(xs[0]+9,mouthY-3,1,7,"#A0673F");
+  if(t>.55)sprite(HEART,{h:"#FF4F7B"},xs[0],mouthY-18-Math.round((t-.55)*14),false);
+}
+function cPresent(t){          // presenting the boss's slides
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#DCE2EC");floor("#7E8798","#6A7283");
+  px(66,16,104,68,"#2B2320");px(68,18,100,64,"#FFFFFF");txt("THE PLAN",72,22,"#5B7FA8");
+  [26,40,32,48,56].forEach((h,i)=>{const k=Math.max(0,Math.min(1,t*1.8-i*.18)),hh=Math.round(h*k*.85);px(80+i*16,78-hh,10,hh,["#FF4F7B","#4FB3A9","#FFD25E","#4FB3A9","#FF4F7B"][i])});
+  px(116,84,4,28,"#2B2320");
+  sprite(PMAP,pp,48,FLOOR-PMAP.length,false);
+  for(let k=0;k<12;k++)px(55+k,96-k*2,1,1,"#2B2320");
+  const nod=t>.35?step(3):0;
+  sprite(GUY,PAL.bence,186,FLOOR-22,true);sprite(GUY,PAL.boss,204,FLOOR-22+nod,true);px(204,FLOOR-11+nod,1,4,"#C8402F");sprite(GIRL,PAL.lili,222,FLOOR-22,true);
+  // reactions pop up one after another
+  [[.35,186,"WOOW!",68],[.52,222,"AMAZING!",54],[.68,204,"NOW I UNDERSTAND!",40],[.84,190,"SO CLEAR!",26]].forEach(([at,who,w,y])=>{
+    if(t<at)return;const bw=w.length*4+5,bx=Math.max(2,Math.min(W-bw-2,who-bw/2)),pop=t<at+.04?1:0;
+    px(bx-pop,y-pop,bw+pop*2,10+pop*2,"#FFFFFF");px(who-1,y+10,3,3,"#FFFFFF");txt(w,bx+3,y+3,"#2B2320");
+  });
+  if(t>.35)for(let i=0;i<3;i++)if(step(6+i))px(178+i*22,FLOOR-30-i%2*3,2,2,"#FFD25E");
+}
+function cPizza(t){            // pizza with friends
+  const pp=playerPal();
+  street();
+  sprite(PMAP,pp,136,FLOOR-PMAP.length,false);
+  sprite(GIRL,PAL.dori,164,FLOOR-22+step(4),true);sprite(GUY,PAL.bence,188,FLOOR-22,true);sprite(GIRL,PAL.lili,210,FLOOR-22+step(3),true);
+  px(124,92,100,4,"#8C6A4F");px(130,96,3,16,"#6E5440");px(216,96,3,16,"#6E5440");
+  px(156,90,40,2,"#F7F1E6");
+  const left=Math.ceil(8*(1-t));for(let i=0;i<8;i++)if(i<left){px(158+i*4.5,87,4,3,"#E9B04F");px(159+i*4.5,88,1,1,"#C8402F")}
+  px(141,FLOOR-PMAP.length+8-step(4)*2,4,2,"#E9B04F");
+}
+function cReka(t){             // listening to Réka
+  const pp=playerPal();
+  S.f.coffeeHot=t<.45;breakroom();
+  px(10,50,16,16,"#F7F1E6");px(9,49,18,1,"#2B2320");
+  const a=t*Math.PI*6-Math.PI/2;for(let r=0;r<6;r++)px(18+Math.round(Math.cos(a)*r),58+Math.round(Math.sin(a)*r),1,1,"#2B2320");
+  sprite(PMAP,pp,136,FLOOR-PMAP.length+(t>.5?step(1.5):0),false);
+  sprite(GIRL,PAL.reka,160,FLOOR-22,true);
+  const words=["BLAH BLAH","EXCUSE ME!","AND THEN...","THE EMAIL!"],w=words[Math.min(3,Math.floor(t*4))],bw=w.length*4+6;
+  px(170-bw/2,60,bw,11,"#FFFFFF");px(160,71,3,3,"#FFFFFF");txt(w,170-bw/2+3,63,"#2B2320");
+}
+function cBoxes(t){            // Saturday: moving boxes
+  const pp=playerPal();
+  px(0,0,W,FLOOR,"#9FD3F0");px(0,22,96,90,"#D9B8A0");for(let yy=30;yy<64;yy+=12)for(let xx=8;xx<88;xx+=16)px(xx,yy,8,8,"#F4E9DA");px(36,72,22,40,"#7A4A30");
+  floor("#B3ABA5","#9A928C");txt("SATURDAY",6,12,"#2B2320");
+  px(160,72,58,34,"#F4F4F4");px(160,72,58,2,"#C9C9C9");px(218,82,18,24,"#F4F4F4");px(222,85,10,8,"#BDE6F7");px(168,104,10,8,"#1D1830");px(220,104,10,8,"#1D1830");
+  const n=Math.floor(t*7);for(let i=0;i<n;i++){const bx=62+(i%3)*9,by=FLOOR-8-Math.floor(i/3)*8;px(bx,by,8,8,"#C9A36B");px(bx,by+3,8,1,"#A8834B")}
+  sprite(GUY,PAL.guest1,104,FLOOR-22,false);px(110,FLOOR-14,3,4,"#2B2320");
+  const ph=(t*3)%1,toDoor=ph<.5,x=toDoor?152-ph*2*72:80+(ph-.5)*2*72;
+  sprite(step(8)?PWALK:PMAP,pp,x,FLOOR-PMAP.length,toDoor);
+  if(toDoor)px(x-11,FLOOR-PMAP.length+10,8,7,"#C9A36B");
+}
+function cBeige(t){            // changing into the beige top
+  S.shirt=t<.45?"#F2C230":(t<.65&&step(10)?"#F2C230":"#D8C3A5");
+  living();
+  sprite(PMAP,playerPal(),150,FLOOR-PMAP.length,false);
+}
+function cPhoto(t){            // smoothing the photo
+  const pp=playerPal();
+  party();ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,W,H);
+  px(86,6,68,126,"#2B2320");px(90,14,60,108,"#F3EAF7");px(92,16,56,58,"#2A1F45");
+  const mix=(a,b,k)=>{const A=hex2rgb(a),B=hex2rgb(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")})`};
+  const smooth=mix(CHAR.skin,"#FFE6D8",t*.7),hp={...pp,s:smooth};
+  for(let r=0;r<11;r++)for(let c=0;c<14;c++){const ch=PMAP[r][c];if(ch==="."||!hp[ch])continue;px(92+c*4,26+r*4,4,4,hp[ch])}
+  [[5,6],[6,7],[9,6],[10,7],[7,7],[8,6]].forEach(([c,r],i)=>{if(t<.15+i*.09)px(93+c*4,27+r*4,2,2,"#8A5535")});
+  ctx.fillStyle=`rgba(255,240,250,${t*.22})`;ctx.fillRect(92,16,56,58);
+  txt("GLOW",96,80,"#2B2320");px(116,82,28,1,"#9C8FB5");px(116+t*24,79,4,7,"#FF4F7B");
+  const n=Math.round(1284*Math.max(0,Math.min(1,(t-.3)/.6)));
+  sprite(HEART,{h:"#FF4F7B"},100,96,false);txt(String(n),106,96,"#FF4F7B");
+}
+function cNight(t){            // finishing the slides at night
+  const pp=playerPal();
+  bedroom(true);
+  sprite(PMAP.slice(0,16),pp,40,72,false);
+  ctx.fillStyle="rgba(154,230,255,.18)";ctx.fillRect(30,66,32,22);
+  px(44,76,11,7,"#2B2320");px(45,77,9,5,step(2)?"#9AE6FF":"#8FD8F0");px(42,83,15,2,"#9E9E9E");
+  const m=41+Math.round(t*69),time=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  txt(time,176,10,"#FFD25E",2);
+}
+
+/* =========================================================
+   SCENES (the vignettes)
+   ========================================================= */
+async function introNote(){
+  await say(null,"A sticky note on the wall. You wrote it last night, half asleep.");
+  await showNote(false);
+  await say("YOU","Okay. Today is about me.");
+  S.f.morningPhone=tNow;
+  [0,140,700,840,1400,1540].forEach(ms=>setTimeout(()=>blip(150,.07,"square",.05),ms));   // bzz bzz
+  await say(null,"Your phone lights up. It's going to be a busy day.");
+  await say(null,"GOAL: make everyone happy ♥");
+  S.f.morningPhone=0;
+}
+async function sMum(){
+  await say("MUM","Morning, sweetie! There you are.");
+  await say("MUM","Could you drive me to the doctor at 8? The bus with my knee… you know.");
+  if(await decide(0,["Sure, I'll drive you!","I was actually going to go for a run…"],150)){
+    S.f.shoes=false;await say("MUM","What would I do without you! ♥");await cutscene(cDrive,"You drive Mum to the doctor.");
+  }else{await say("MUM","Oh. No, no, it's fine. I'll manage. With my knee.");await cutscene(cRun,"You go for your run. It's lovely. Mostly.")}
+}
+async function sBoss(){
+  await say("BOSS","Hey! Got a sec?");
+  await say("BOSS","Could you take over the slides for tomorrow? You're just SO good at this.");
+  if(await decide(1,["Of course, leave it to me!","I'm finally doing my own project today…"],150)){
+    S.f.pile=true;await say("BOSS","Legend. Knew I could count on you.");await cutscene(cPresent,"Next morning, you present his slides. They love it.",5200);
+  }else await say("BOSS","Right. Sure. I'll ask someone who's more of a team player.");
+}
+async function sLunch(){
+  await say("DÓRI","Finally! Pizza place again?");
+  await say("BENCE","I could do pizza.");
+  await say("LILI","idc honestly. What do YOU want?");
+  if(await decide(2,["Whatever you guys want!","…ramen?"],168)){
+    S.f.ramenOn=false;await say("DÓRI","Pizza it is!! You're so easy-going, I love that.");await cutscene(cPizza,"Pizza again. It's fine. It's good, actually.");
+  }else{await say("BENCE","Ramen? Again with the ramen…");await say("LILI","Fine. But I'm not sharing.");await cutscene(cRamen,"Ramen. Exactly what you wanted.")}
+}
+async function sReka(){
+  await say("RÉKA","Oh thank god, it's you. Do you have a sec?");
+  await say("RÉKA","I just need to vent. Five minutes. Max.");
+  if(await decide(3,["Of course, tell me everything","I'm actually on my break…"],160)){
+    await cutscene(cReka,"Five minutes turn into forty.",4200);
+    S.f.coffeeHot=false;
+    await say("RÉKA","Anyway. Sorry. Thank you. You're the only one who actually listens.");
+  }else{await say("RÉKA","Oh. Sure. Sorry for bothering you.");await say(null,"She doesn't look at you for the rest of the afternoon.")}
+}
+async function sFamily(){
+  await say(null,"Family group chat · 14 members · 37 new messages");
+  await say("AUNT KATI","SUNDAY LUNCH at ours!! Everyone's coming 🥰");
+  await say("COUSIN MARCI","also can someone help me move on saturday? just a few boxes");
+  await say("MUM","You're free this weekend, aren't you sweetie?");
+  if(await decide(4,["I'll be there! Both days!","Keep the weekend for yourself"],80)){
+    S.f.weekendFree=false;await say("AUNT KATI","🥰🥰🥰 that's my favourite!!");await say(null,"♥ 11 people reacted to your message.");
+  }else{await say(null,"Aunt Kati is typing…");await say("AUNT KATI","We'll save you a plate. If you ever come.")}
+}
+async function sDoriInvite(){
+  await say(null,"Your phone buzzes again. Dóri.");
+  await say("DÓRI","TONIGHT!!! my birthday party 🎂🎉");
+  await say("DÓRI","you HAVE to come. it's literally my BIRTHDAY.");
+  await say("DÓRI","if you're not there I'll be sad the whole year 😭 no pressure lol");
+  await say(null,"You were really looking forward to a quiet night on the sofa.");
+  S.f.phoneLR=false;
+  if(await decide(5,["Of course I'm coming! 🎉","Sorry… I need a night in"],81)){
+    await say("DÓRI","YAAAY!! wear something cute!!");
+  }else{
+    await say("DÓRI","…wow. ok. on my birthday.");
+    await say(null,"You stay in. The sofa is perfect. Your phone keeps lighting up.");
+    room.targets.find(t=>t.id==="mirror").done=true;     // no party → no outfit scene
+  }
+}
+async function sMirror(){
+  await say(null,"Dóri's party tonight. You hold up the yellow top. Your favourite.");
+  await say("MUM","Don't wear anything too loud tonight, okay?");
+  await say("DÓRI","dress up!! but not TOO much lol");
+  if(await decide(6,["Wear the beige one. Safe. Fine.","Wear the yellow one anyway"],176)){
+    await cutscene(cBeige,"You change into the beige one.",3200);S.shirt="#D8C3A5";await say(null,"Nobody will mind it. Probably.");
+  }else{await say(null,"You feel great in it.");await say("MUM","…interesting choice.")}
+}
+async function sParty(){
+  await say("DÓRI","PHOTO! Photo! Post it, I wanna repost!");
+  await say(null,"In the photo you look… like you. A bit tired. Freckles. Real.");
+  await say("DÓRI","omg use the glow filter, literally everyone uses it");
+  if(await decide(7,["Smooth it till it's perfect","Post it as it is"],150)){
+    await cutscene(cPhoto,"Smooth. Smoother. Perfect.");
+    await say(null,"♥ 1,284 likes. 'flawless 😍' from someone you've never met.");
+  }else await say(null,"41 likes. Mum commented: 'lovely ♥'");
+}
+async function sNightPhone(){
+  await say("BOSS","quick q 🙏 can you look over the slides before 7?");
+  if(await decide(8,["On it! Sending in 5!","Put the phone face down"],80)){
+    await cutscene(cNight,"You open the laptop.");
+    await say(null,"You finish at 01:50. Alarm in five hours.");
+  }else await say(null,"Seen at 00:41. It can wait until tomorrow.");
+  S.f.nightPhone=false;
+  await say(null,"Something crinkles in your pocket.");
+  await say(null,"today, just for me:");
+  await showNote(true);
+  await ending();
+}
+async function sNightNote(){
+  if(S.f.nightPhone){await say(null,"Later. Your phone keeps buzzing.");return false}
+  await say(null,"today, just for me:");
+  await showNote(true);
+  await ending();
+}
+
+/* rooms: targets have x, indicator y, when-available, run */
+function makeRooms(){return[
+  {time:"07:00",place:"your room",spawn:44,draw:()=>bedroom(false),npcs:[],
+   targets:[{id:"note",x:97,iy:46,run:introNote}],gates:["note"]},
+  {time:"07:15",place:"the kitchen",spawn:12,draw:kitchen,npcs:[{m:GIRL,p:PAL.mum,x:150}],
+   targets:[{id:"mum",x:150,iy:80,run:sMum}],gates:["mum"]},
+  {time:"09:40",place:"the office",spawn:12,draw:office,npcs:[{m:GUY,p:PAL.boss,x:150,tie:1}],
+   targets:[{id:"boss",x:150,iy:80,run:sBoss}],gates:["boss"]},
+  {time:"12:30",place:"lunch break",spawn:12,draw:street,npcs:[{m:GIRL,p:PAL.dori,x:168},{m:GUY,p:PAL.bence,x:186},{m:GIRL,p:PAL.lili,x:204}],
+   targets:[{id:"lunch",x:168,iy:80,run:sLunch}],gates:["lunch"]},
+  {time:"15:05",place:"office kitchen",spawn:12,draw:breakroom,npcs:[{m:GIRL,p:PAL.reka,x:160}],
+   targets:[{id:"reka",x:160,iy:80,run:sReka}],gates:["reka"]},
+  {time:"18:20",place:"home",spawn:12,draw:living,npcs:[],
+   targets:[{id:"phone",x:81,iy:76,run:sFamily},{id:"dori",x:81,iy:76,when:()=>S.result[4]!==undefined,run:sDoriInvite},{id:"mirror",x:176,iy:32,when:()=>S.result[5]===true,run:sMirror}],gates:["phone","dori","mirror"]},
+  {time:"23:05",place:"Dóri's party",spawn:12,draw:party,skip:()=>S.result[5]===false,npcs:[{m:GIRL,p:PAL.dori,x:150,phone:1},{m:GIRL,p:PAL.guest1,x:70,dance:1},{m:GUY,p:PAL.bence,x:96,dance:1},{m:GIRL,p:PAL.lili,x:178,dance:1},{m:GUY,p:PAL.guest2,x:122,dance:1}],
+   targets:[{id:"photo",x:150,iy:80,run:sParty}],gates:["photo"]},
+  {time:"00:40",place:"your room",spawn:220,face:-1,draw:()=>bedroom(true),npcs:[],noExit:true,
+   targets:[{id:"nphone",x:79,iy:80,when:()=>S.f.nightPhone,run:sNightPhone}],gates:[]},
+]}
+
+/* =========================================================
+   NOTE + ENDING
+   ========================================================= */
+function showNote(reveal){
+  return new Promise(async res=>{
+    const paper=$("paper");paper.innerHTML="<h2>today, just for me:</h2>";
+    const ol=document.createElement("ol");paper.append(ol);
+    const lis=PLANS.map(p=>{const li=document.createElement("li");li.innerHTML=`<span class="t">${p.plan}</span>`;ol.append(li);return li});
+    const ok=document.createElement("button");ok.className="ok";ok.textContent=reveal?"▶ continue":"▶ fold it, start the day";
+    const finish=()=>{paper.append(ok);ok.focus();
+      ok.onclick=async()=>{ok.onclick=null;noteOpen=null;
+        if(reveal){$("overlay").classList.remove("on");res()}
+        else{await foldIntoPocket();res()}};
+      noteOpen=()=>ok.onclick&&ok.onclick()};
+    noteOpen=null;
+    if(!reveal){$("overlay").classList.add("on");return finish()}
+    await unfoldFromPocket();
+    PLANS.forEach((p,i)=>setTimeout(()=>{const li=lis[i];if(S.result[i]){li.classList.add("gone");const s=document.createElement("span");s.className="took";s.textContent="→ "+p.took;li.append(s);blip(200,.08,"triangle",.05)}else{li.classList.add("kept");blip(880,.08)}},700+i*520));
+    setTimeout(finish,700+PLANS.length*520+300);
+  });
+}
+let noteOpen=null;
+function pocketPos(){                       // the pocket on the player sprite, in canvas pixels
+  const row=PMAP.findIndex(r=>r.includes("p")),x0=Math.round(player.x-7),flip=player.face<0;
+  return {x:x0+(flip?3:9),y:FLOOR-PMAP.length+row};
+}
+function pocketTransform(paper){
+  const sr=$("screen").getBoundingClientRect(),k=sr.width/W,pp=pocketPos();
+  const pr=paper.getBoundingClientRect();
+  const dx=sr.left+(pp.x+1)*k-(pr.left+pr.width/2),dy=sr.top+(pp.y+1)*k-(pr.top+pr.height/2);
+  return `translate(${dx}px,${dy}px) rotate(24deg) scale(.03,.03)`;
+}
+const FOLD=["rotate(-1.5deg) scale(1,1)","rotate(-1.5deg) scale(1,.5)","rotate(-1.5deg) scale(.5,.5)","rotate(6deg) scale(.26,.26)"];
+async function foldIntoPocket(){
+  const paper=$("paper"),ov=$("overlay");
+  paper.classList.add("folding");
+  for(let i=1;i<FOLD.length;i++){
+    blip(260+i*60,.05,"triangle",.05);
+    await paper.animate([{transform:FOLD[i-1]},{transform:FOLD[i],filter:"brightness(.9)",offset:.6},{transform:FOLD[i]}],{duration:330,easing:"ease-in-out",fill:"forwards"}).finished;
+    await wait(90);
+  }
+  const fly=pocketTransform(paper);
+  ov.animate([{background:"rgba(10,8,20,.78)"},{background:"rgba(10,8,20,0)"}],{duration:650,fill:"forwards"});
+  await paper.animate([{transform:FOLD[3]},{transform:fly}],{duration:650,easing:"cubic-bezier(.5,0,.8,.4)",fill:"forwards"}).finished;
+  S.f.noteInPocket=true;blip(180,.08,"square",.04);
+  ov.style.transition="none";ov.classList.remove("on");
+  paper.getAnimations().forEach(a=>a.cancel());ov.getAnimations().forEach(a=>a.cancel());
+  paper.classList.remove("folding");
+  requestAnimationFrame(()=>ov.style.transition="");
+}
+async function unfoldFromPocket(){
+  const paper=$("paper"),ov=$("overlay");
+  paper.classList.add("folding");
+  ov.style.transition="none";ov.classList.add("on");
+  const from=pocketTransform(paper);
+  S.f.noteOut=true;
+  ov.animate([{background:"rgba(10,8,20,0)"},{background:"rgba(10,8,20,.78)"}],{duration:650,fill:"forwards"});
+  await paper.animate([{transform:from},{transform:FOLD[3]}],{duration:650,easing:"cubic-bezier(.2,.6,.5,1)",fill:"forwards"}).finished;
+  for(let i=FOLD.length-1;i>0;i--){
+    await wait(90);blip(260+i*60,.05,"triangle",.05);
+    await paper.animate([{transform:FOLD[i]},{transform:FOLD[i-1]}],{duration:330,easing:"ease-in-out",fill:"forwards"}).finished;
+  }
+  paper.classList.remove("folding");
+  paper.getAnimations().forEach(a=>a.cancel());ov.getAnimations().forEach(a=>a.cancel());
+  requestAnimationFrame(()=>ov.style.transition="");
+}
+async function ending(){
+  const yes=S.yes, kept=PLANS.length-yes;
+  await say(null,kept===0?"Everyone is happy.":"Almost everyone is happy.");
+  await say(null,"You turn off the light.");
+  busy=true;
+  const close=kept===0?"Everyone asked something of you today.<br>Nobody asked what you wanted.<br>Not even you."
+    :kept<4?`You kept ${kept}. ${S.upset.toLocaleString("en")} ${S.upset===1?"person was":"people were"} a little disappointed.<br>The day went on anyway.`
+    :`You kept ${kept} things for yourself. Some people sulked.<br>Nobody's day ended because of it.`;
+  const end=$("end");
+  end.innerHTML=`<div class="stats"><div><div class="num">${S.pleased.toLocaleString("en")}</div><div class="lab">people pleased</div></div><div><div class="num">${kept}/${PLANS.length}</div><div class="lab">things you did for yourself</div></div></div>
+  <div class="close">${close}</div><h3>THE END</h3><button id="again">▶ live the day again</button>`;
+  end.classList.add("on");$("hud").style.opacity=0;idlePanel("thanks for playing.");
+  $("again").onclick=()=>{end.classList.remove("on");start()};
+}
+
+/* =========================================================
+   FLOW
+   ========================================================= */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function enterRoom(i,first){
+  busy=true;
+  if(!first){$("ctime").textContent=rooms[i].time;$("cplace").textContent=rooms[i].place;$("fade").classList.add("on");await wait(1500)}
+  S.ri=i;room=rooms[i];player.x=room.spawn;player.face=room.face||1;particles=[];
+  $("clock").textContent=`${room.time} · ${room.place.toUpperCase()}`;
+  $("fade").classList.remove("on");await wait(first?0:400);
+  busy=false;idlePanel();
+}
+function available(t){return !t.done&&(!t.when||t.when())}
+function nearTarget(){let best=null,bd=14;for(const t of room.targets){if(!available(t))continue;const d=Math.abs(t.x-player.x);if(d<bd){bd=d;best=t}}return best}
+async function runTarget(t){
+  busy=true;
+  const r=await t.run();if(r!==false)t.done=true;
+  if(!$("end").classList.contains("on")){busy=false;idlePanel(gatesDone()&&!room.noExit?"→ walk right to continue":undefined)}
+}
+const gatesDone=()=>room.gates.every(id=>room.targets.find(t=>t.id===id).done);
+function act(){
+  if(noteOpen){noteOpen();return}
+  if(dlg.resolve){advance();return}
+  if(!started){start();return}
+  if(busy)return;
+  const t=nearTarget();if(t)runTarget(t);
+}
+function pickG(g){
+  pickedGender=g;CHAR.gender=g;
+  document.querySelectorAll("#pick button").forEach(b=>{const on=b.dataset.g===g;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
+  $("ask").classList.remove("nudge");blip(g==="girl"?520:440,.05);
+  if(ready)buildPlayer();
+  updateTitle();
+}
+function updateTitle(){
+  if(!ready)return;
+  $("startHint").hidden=!pickedGender;
+  idlePanel(pickedGender?"▶ press SPACE or tap the screen to start":"pick who you are first: ← GIRL · BOY →");
+}
+document.querySelectorAll("#pick button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();pickG(b.dataset.g)}));
+function start(){
+  if(!ready)return;                      // still loading / checking
+  if(!pickedGender){$("ask").classList.add("nudge");return}
+  if(started&&!$("end").classList.contains("on"))return;
+  started=true;$("title").style.display="none";$("hud").style.opacity=1;
+  newState();rooms=makeRooms();player={x:44,face:1,moving:false};$("pleased").textContent="0";$("pleased").dataset.v=0;
+  enterRoom(0,true);
+}
+
+/* =========================================================
+   THE SECRET CHECK-UP (runs behind the loading bar)
+   Face model: SSD MobileNet (accurate) + 68 face landmarks + age.
+   Files are loaded from ./model/ next to this page, or from the internet if missing.
+   ========================================================= */
+const MODEL_URLS=["./model/","https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/"];
+const MIN_LOADING_MS=3000, FACE_WAIT_MS=7000;
+const DEBUG=new URLSearchParams(location.search).has("debug");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const toHex=c=>"#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const cdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const lum=c=>.3*c[0]+.59*c[1]+.11*c[2];
+function nearestSkin(c){ // skin: mostly about lightness, a bit about hue
+  return SKIN.reduce((best,h)=>{const k=hex2rgb(h),d=Math.abs(lum(c)-lum(k))*1.6+cdist(c,k)*.4;return d<best.d?{h,d}:best},{h:SKIN[0],d:1e9}).h;
+}
+const nearest=(c,list)=>list.reduce((best,h)=>cdist(c,hex2rgb(h))<cdist(c,hex2rgb(best))?h:best,list[0]);
+function loadStep(pct,text){$("barFill").style.width=pct+"%";if(text)$("loadText").textContent=text}
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))])}
+const dbg=[];function log(m){dbg.push(m);console.log("[check-up]",m)}
+
+// robust colour of a region: per-channel median, glare and deep shadow ignored
+function regionColor(c2,x,y,w,h){
+  const CW=c2.canvas.width,CH=c2.canvas.height;
+  x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(CW-x,Math.round(w));h=Math.min(CH-y,Math.round(h));
+  if(w<3||h<3)return null;
+  const d=c2.getImageData(x,y,w,h).data,R=[],G=[],B=[];
+  for(let i=0;i<d.length;i+=4){const s=d[i]+d[i+1]+d[i+2];if(s<30||s>735)continue;R.push(d[i]);G.push(d[i+1]);B.push(d[i+2])}
+  if(R.length<6)return null;
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+  return [med(R),med(G),med(B)];
+}
+function pixels(c2,x,y,w,h){
+  const CW=c2.canvas.width,CH=c2.canvas.height;
+  x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(CW-x,Math.round(w));h=Math.min(CH-y,Math.round(h));
+  if(w<2||h<2)return [];
+  const d=c2.getImageData(x,y,w,h).data,out=[];
+  for(let i=0;i<d.length;i+=8){const s=d[i]+d[i+1]+d[i+2];if(s>735)continue;out.push([d[i],d[i+1],d[i+2]])}
+  return out;
+}
+// the share of pixels that are neither skin nor background, and their median colour
+function hairIn(px,skin,bg){
+  const h=px.filter(p=>cdist(p,skin)>48&&(!bg||cdist(p,bg)>38));
+  return {share:px.length?h.length/px.length:0,color:h.length>8?medianColor(h):null};
+}
+const medianColor=list=>{list=list.filter(Boolean);if(!list.length)return null;return [0,1,2].map(i=>{const v=list.map(c=>c[i]).sort((a,b)=>a-b);return v[v.length>>1]})};
+
+async function ensureFaceApi(){
+  for(let i=0;i<100&&!window.faceapi;i++)await sleep(100);   // wait for the local or CDN script
+  if(!window.faceapi)throw new Error("face-api did not load");
+}
+async function loadModels(){
+  await ensureFaceApi();
+  for(const url of MODEL_URLS){
+    try{
+      await faceapi.nets.ssdMobilenetv1.loadFromUri(url);
+      await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+      await faceapi.nets.ageGenderNet.loadFromUri(url);
+      log("models from "+url);return true;
+    }catch(e){log("models not at "+url)}
+  }
+  throw new Error("no face models");
+}
+async function openCamera(){
+  const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:false});
+  const v=$("cam");v.srcObject=stream;await v.play();
+  if(!v.videoWidth)await new Promise(r=>v.onloadedmetadata=r);
+  log(`camera ${v.videoWidth}×${v.videoHeight}`);
+  return stream;
+}
+
+// one frame → measurements (or null if no good face)
+function measure(c2,det){
+  const CW=c2.canvas.width,CH=c2.canvas.height;
+  const P=det.landmarks.positions,box=det.detection.box;
+  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const fw=P[16].x-P[0].x, browY=(P[19].y+P[24].y)/2, chinY=P[8].y, fh=chinY-browY, r=fw*.07;
+  // camera white balance: half-strength grey-world correction from the whole frame
+  const all=regionColor(c2,0,0,CW,CH)||[128,128,128],g=lum(all);
+  const wb=c=>c&&c.map((v,i)=>v*Math.sqrt(g/Math.max(20,all[i])));
+  const cl=mid(P[2],P[31]),cr=mid(P[14],P[35]),fo=mid(P[19],P[24]);
+  const skin=medianColor([regionColor(c2,cl.x-r,cl.y-r*1.5,r*2,r*2),regionColor(c2,cr.x-r,cr.y-r*1.5,r*2,r*2),regionColor(c2,fo.x-r,browY-fh*.35,r*2,r*1.4)]);
+  // background: far left/right at shoulder height + top corners
+  const bg=medianColor([regionColor(c2,0,0,CW*.08,CH*.15),regionColor(c2,CW*.92,0,CW*.08,CH*.15),regionColor(c2,Math.max(0,P[0].x-fw*1.1),chinY,fw*.15,fh*.3),regionColor(c2,Math.min(CW-fw*.15,P[16].x+fw*.95),chinY,fw*.15,fh*.3)]);
+  // classify pixels: skin-like (same tint as the cheeks, any shading), background-like, or "other" (= hair)
+  const sk=skin||[200,160,130],skS=sk[0]+sk[1]+sk[2],skC=[sk[0]/skS,sk[1]/skS];
+  const sat=p=>{const mx=Math.max(...p),mn=Math.min(...p);return mx?(mx-mn)/mx:0},skSat=sat(sk);
+  const isSkin=p=>{const t=p[0]+p[1]+p[2]+1,ratio=lum(p)/Math.max(1,lum(sk));return Math.hypot(p[0]/t-skC[0],p[1]/t-skC[1])<.026&&ratio>.62&&ratio<1.45&&Math.abs(sat(p)-skSat)<.1};
+  const bgs=[bg,regionColor(c2,P[0].x-fw*1.25,browY-fh*.9,fw*.2,fh*.5),regionColor(c2,P[16].x+fw*1.05,browY-fh*.9,fw*.2,fh*.5),regionColor(c2,P[19].x,browY-fh*1.9,P[24].x-P[19].x,fh*.3)].filter(Boolean);
+  const isBg=p=>bgs.some(b=>cdist(p,b)<34);
+  const share=(ps,f)=>ps.length?ps.filter(f).length/ps.length:0;
+  const other=ps=>ps.filter(p=>!isSkin(p)&&!isBg(p));
+  // the crown of the head (above the forehead): skin there = bald
+  const crown=pixels(c2,P[19].x,browY-fh*.92,P[24].x-P[19].x,fh*.45);
+  const head=crown.filter(p=>!isBg(p));                       // only what is not wall
+  const crownSkin=head.length>20?share(head,isSkin):0,crownHair=head.length>20?other(head).length/head.length:0;
+  // temples / above the ears: hair at the sides (also for bald-on-top people)
+  const temples=[...pixels(c2,P[0].x-fw*.1,browY-fh*.55,fw*.12,fh*.55),...pixels(c2,P[16].x-fw*.02,browY-fh*.55,fw*.12,fh*.55)];
+  const templeHair=temples.length?other(temples).length/temples.length:0;
+  // hair colour: everything above the brows and at the temples that is neither skin nor wall
+  const hp=other([...pixels(c2,P[19].x,browY-fh*1.05,P[24].x-P[19].x,fh*.9),...temples]);
+  const hair=hp.length>20?medianColor(hp):null;
+  // long hair: hair-coloured pixels next to the jaw and below the chin (short hair never reaches there)
+  const sideBox=x=>[x,P[3].y,fw*.2,chinY+fh*.3-P[3].y];
+  const sideShare=box=>{const ps=pixels(c2,...box);return hair&&ps.length?ps.filter(p=>cdist(p,hair)<62&&!isSkin(p)&&!isBg(p)).length/ps.length:0};
+  const LB=sideBox(P[0].x-fw*.22),RB=sideBox(P[16].x+fw*.02);
+  const sideL=sideShare(LB),sideR=sideShare(RB);
+  const regions=DEBUG?[[cl.x-r,cl.y-r*1.5,r*2,r*2,"#0f0"],[cr.x-r,cr.y-r*1.5,r*2,r*2,"#0f0"],[P[19].x,browY-fh*.92,P[24].x-P[19].x,fh*.45,"#f80"],[P[0].x-fw*.1,browY-fh*.55,fw*.12,fh*.55,"#f0f"],[P[16].x-fw*.02,browY-fh*.55,fw*.12,fh*.55,"#f0f"],LB.concat("#ff0"),RB.concat("#ff0"),[box.x,box.y,box.width,box.height,"#0ff"]]:null;
+  return {score:det.detection.score,age:det.age,skin:wb(skin),hair:wb(hair),bg:wb(bg),sideL,sideR,crownSkin,crownHair,templeHair,regions,faceFrac:fw/CW};
+}
+
+async function readPlayer(){
+  const v=$("cam"),c=$("probe");c.width=v.videoWidth;c.height=v.videoHeight;
+  const c2=c.getContext("2d",{willReadFrequently:true});
+  const opts=new faceapi.SsdMobilenetv1Options({minConfidence:.5,maxResults:1});
+  c2.drawImage(v,0,0,c.width,c.height);
+  await faceapi.detectSingleFace(c,opts).withFaceLandmarks().withAgeAndGender();   // warm-up (first run is slow)
+  const got=[],t0=performance.now();let tries=0,small=0;
+  while(got.length<5&&performance.now()-t0<FACE_WAIT_MS){
+    c2.drawImage(v,0,0,c.width,c.height);tries++;
+    const det=await faceapi.detectSingleFace(c,opts).withFaceLandmarks().withAgeAndGender();
+    if(det){
+      const m=measure(c2,det);
+      if(m.faceFrac<.12){small++;}           // face too far away to read colours well
+      else got.push(m);
+    }
+    if(got.length===0&&performance.now()-t0>2500)loadStep(70,"waking you up… (look at the screen)");
+    await sleep(120);
+  }
+  log(`frames tried ${tries}, good faces ${got.length}, too far ${small}`);
+  if(!got.length)return null;
+  const skinRGB=medianColor(got.map(g=>g.skin)),hairRGB=medianColor(got.map(g=>g.hair)),bgRGB=medianColor(got.map(g=>g.bg));
+  const med=a=>{a=[...a].sort((p,q)=>p-q);return a[a.length>>1]};
+  const sideL=med(got.map(g=>g.sideL)),sideR=med(got.map(g=>g.sideR));
+  const ages=got.map(g=>g.age).sort((a,b)=>a-b),ageYears=Math.round(ages[ages.length>>1]);
+  // hair colour: if the "hair" band looks like skin or like the wall, we didn't really see hair
+  const crownSkin=med(got.map(g=>g.crownSkin)),crownHair=med(got.map(g=>g.crownHair)),templeHair=med(got.map(g=>g.templeHair));
+  const bald=crownSkin>.6&&crownHair<.3;
+  const hairSeen=!!hairRGB&&got.filter(g=>g.hair).length>=Math.ceil(got.length/2)&&(crownHair>.2||templeHair>.2);
+  const hair=hairSeen?nearest(hairRGB,Object.values(HAIR)):CHAR.hair;
+  const hairLength=bald?"bald":hairSeen?(Math.max(sideL,sideR)>.25?"long":"short"):null;
+  const hairSides=bald&&templeHair>.3;            // bald on top, hair around the sides
+  if(DEBUG){const best=got[0];if(best.regions){const dc=$("dbgCanvas"),k=320/c.width;dc.width=320;dc.height=c.height*k;const d2=dc.getContext("2d");
+    d2.drawImage(c,0,0,dc.width,dc.height);d2.lineWidth=2;best.regions.forEach(([x,y,w,h,col])=>{d2.strokeStyle=col;d2.strokeRect(x*k,y*k,w*k,h*k)})}}
+  return {
+    skin:nearestSkin(skinRGB),hair,hairLength,hairSides,
+    age:ageYears<14?"child":ageYears<30?"young adult":ageYears<55?"middle-aged":"old",ageYears,
+    gender:pickedGender,source:"camera + face model",
+    measured:{skin:toHex(skinRGB),hair:hairRGB?toHex(hairRGB):null,hairSeen,beside_jaw:[+sideL.toFixed(2),+sideR.toFixed(2)],crown_skin:+crownSkin.toFixed(2),crown_hair:+crownHair.toFixed(2),temples:+templeHair.toFixed(2),background:bgRGB?toHex(bgRGB):null,faces:got.length}
+  };
+}
+async function checkUp(){
+  if(DEBUG)$("debug").style.display="block";
+  idlePanel("loading…");
+  const t0=performance.now();
+  loadStep(12,"loading…");
+  if(!window.isSecureContext)log("page is not a secure context: the camera needs https:// or http://localhost");
+  const [cam,model]=await Promise.allSettled([withTimeout(openCamera(),25000),withTimeout(loadModels(),30000)]);
+  loadStep(40,"setting the scene…");
+  if(cam.status==="rejected")log("no camera: "+(cam.reason&&cam.reason.name||cam.reason));
+  if(model.status==="rejected")log("no face model: "+(model.reason&&model.reason.message));
+  if(cam.status==="fulfilled"){
+    if(model.status==="fulfilled"){
+      await sleep(700);                                 // let the camera's exposure settle
+      loadStep(60,"waking you up…");
+      try{const r=await readPlayer();if(r)CHAR=r;else log("no face found – default character")}catch(e){log("check-up failed: "+e.message)}
+    }
+    cam.value.getTracks().forEach(t=>t.stop());         // camera off as soon as we're done
+  }
+  loadStep(90,"generating your day…");
+  if(pickedGender)CHAR.gender=pickedGender;
+  buildPlayer();
+  try{sessionStorage.setItem("ntp_character",JSON.stringify(CHAR))}catch(e){}
+  if(DEBUG)$("dbgText").innerHTML=dbg.map(m=>`<div>· ${m}</div>`).join("")+Object.entries(CHAR).map(([k,val])=>`${k}: ${typeof val==="string"&&val[0]==="#"?`<span class="sw" style="background:${val}"></span>`:""}${JSON.stringify(val)}`).join("<br>");
+  await sleep(Math.max(0,MIN_LOADING_MS-(performance.now()-t0)));
+  loadStep(100,"ready");
+  await sleep(350);
+  $("loader").hidden=true;ready=true;
+  updateTitle();
+}
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(!started&&(k==="arrowleft"||k==="arrowright")){e.preventDefault();pickG(k==="arrowleft"?"girl":"boy");return}
+  if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+  if(dlg.choices&&(k==="arrowup"||k==="arrowdown"||k==="w"||k==="s")){dlg.sel=(dlg.sel+(k==="arrowup"||k==="w"?-1:1)+dlg.choices.length)%dlg.choices.length;drawChoices();blip(440,.03);return}
+  if(k==="e"||k===" "||k==="enter"){if(!e.repeat)act();return}
+  keys[k]=true;
+});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+function hold(btn,key){const on=e=>{e.preventDefault();if(!started){pickG(key==="arrowleft"?"girl":"boy");return}keys[key]=true;btn.classList.add("on")},off=()=>{keys[key]=false;btn.classList.remove("on")};
+  btn.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,off))}
+hold($("bl"),"arrowleft");hold($("br"),"arrowright");
+$("ba").addEventListener("click",act);
+$("title").addEventListener("click",act);
+cv.addEventListener("click",act);
+
+/* =========================================================
+   LOOP
+   ========================================================= */
+let last=0;
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;tNow=t/1000;
+  if(!room){
+    if(!S)newState();   // title background needs a state for the bedroom's phone
+    bedroom(false);
+    if(ready&&pickedGender)sprite(PMAP,playerPal(),44,FLOOR-PMAP.length,false);
+    requestAnimationFrame(loop);return}
+  if(cut){cut.draw(Math.min(1,(performance.now()-cut.t0)/cut.dur));px(0,0,W,8,"#000");px(0,H-8,W,8,"#000");requestAnimationFrame(loop);return}
+  // move
+  const L=keys["arrowleft"]||keys["a"],R=keys["arrowright"]||keys["d"];
+  player.moving=false;
+  if(!busy&&(L||R)&&!(L&&R)){
+    player.face=R?1:-1;player.x+=player.face*58*dt;player.moving=true;
+    if(player.x<8)player.x=8;
+    if(player.x>232){
+      player.x=232;
+      if(!room.noExit){
+        if(gatesDone()){if(S.ri<rooms.length-1){let n=S.ri+1;while(n<rooms.length-1&&rooms[n].skip&&rooms[n].skip())n++;enterRoom(n)}}
+        else{const g=room.targets.find(t=>room.gates.includes(t.id)&&available(t));player.x=224;if(g)runTarget(g)}
+      }
+    }
+  }
+  // draw
+  room.draw();
+  room.npcs.forEach((n,i)=>{
+    const bob=n.dance?(Math.sin(tNow*7+i*1.7)>0?-1:0):0;
+    sprite(n.m,n.p,n.x,FLOOR-22+bob,player.x<n.x);
+    if(n.tie){px(n.x,FLOOR-11,1,4,"#C8402F")}
+    if(n.phone){px(player.x<n.x?n.x-8:n.x+5,FLOOR-12,3,4,"#2B2320")}
+  });
+  const frame=player.moving&&Math.floor(tNow*8)%2?PWALK:PMAP;
+  sprite(frame,playerPal(),player.x,FLOOR-PMAP.length,player.face<0);
+  if(S.f.noteInPocket&&!S.f.noteOut){const pk=pocketPos();px(pk.x,pk.y-1,2,2,desat("#FFE97A",Math.min(.85,S.yes*.11)))}
+  // indicators
+  if(!busy)for(const tg of room.targets){if(!available(tg))continue;const y=tg.iy+(Math.floor(tNow*3)%2);px(tg.x,y,2,5,"#FFD25E");px(tg.x,y+6,2,2,"#FFD25E")}
+  const nt=!busy&&nearTarget();if(nt){px(player.x-5,FLOOR-33,11,9,"#F3EAF7");px(player.x-4,FLOOR-32,9,7,"#1D1830");txt("E",player.x-1,FLOOR-31,"#FFD25E")}
+  if(!busy&&!room.noExit&&gatesDone()&&Math.floor(tNow*3)%2){px(228,FLOOR-14,6,2,"#FFD25E");px(232,FLOOR-16,2,6,"#FFD25E");px(234,FLOOR-15,1,4,"#FFD25E")}
+  // hearts
+  particles=particles.filter(p=>(p.life-=dt)>0);
+  particles.forEach(p=>{p.y-=p.v*dt;sprite(HEART,{h:"#FF4F7B"},p.x,p.y,false)});
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+checkUp();
+</script>
+</body>
+</html>
