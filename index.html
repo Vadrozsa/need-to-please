@@ -158,9 +158,46 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .story .stk{position:absolute;left:50%;top:10%;transform:translateX(-50%) rotate(-6deg);background:#F3EAF7;color:#1D1830;padding:3px 6px;font-size:clamp(7px,1vw,11px);box-shadow:2px 2px 0 #000;white-space:nowrap}
 .story .foot{display:flex;justify-content:space-between;font-size:clamp(6px,.9vw,9px);color:#C9BEDD}
 .story .foot .h{color:#FF4F7B}
+/* phones only: "made for a laptop" screen */
+.laptop{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--bg);overflow:auto;user-select:text;-webkit-user-select:text}
+.on-phone .laptop{display:flex}
+.on-phone .console{display:none}
+.laptop h1{font-family:"Press Start 2P",monospace;font-size:30px;line-height:1.3;margin:0}
+.laptop h1 span{color:var(--pink)}
+.laptop p{font-size:24px;line-height:1.2;margin:14px 0 0;max-width:340px;color:#E9DDF5}
+.laptop .big{font-family:"Press Start 2P",monospace;font-size:14px;line-height:1.6;color:var(--gold);margin-top:26px}
+.laptop button{font-family:"Press Start 2P",monospace;font-size:13px;width:100%;max-width:300px;min-height:54px;margin-top:20px;background:var(--pink);color:#120E1F;border:3px solid var(--ink);box-shadow:0 4px 0 #000;cursor:pointer}
+.laptop button+button{background:#2E2650;color:var(--ink);margin-top:14px}
+.laptop .url{font-size:21px;color:var(--dim);margin-top:22px}
+@media (max-height:420px){.laptop{justify-content:flex-start;padding:12px}.laptop h1{font-size:20px}.laptop h1 br{display:none}.laptop p{margin-top:8px;font-size:20px;max-width:560px}.laptop .big{margin-top:12px;font-size:12px}.laptop button,.laptop button+button{margin-top:10px;min-height:46px}.laptop .url{margin-top:10px}}
 </style>
 </head>
 <body>
+<div class="laptop" id="laptop">
+  <h1>NEED TO <br><span>PLEASE</span></h1>
+  <p class="big">This game is made for a laptop.</p>
+  <p>Send yourself the link and play it later, on a bigger screen.</p>
+  <button type="button" id="lapSend">SEND TO MYSELF</button>
+  <button type="button" id="lapCopy">COPY LINK</button>
+  <p class="url">vadrozsa.github.io/need-to-please</p>
+</div>
+<script>
+(function(){
+  // a phone = touch screen, no mouse, small. Laptops and the iMac never match this.
+  if(!(matchMedia("(hover:none) and (pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600))return;
+  document.documentElement.classList.add("on-phone");
+  var url="https://vadrozsa.github.io/need-to-please/",send=document.getElementById("lapSend"),copy=document.getElementById("lapCopy");
+  function mail(){location.href="mailto:?subject="+encodeURIComponent("Need to Please - play on my laptop")+"&body="+encodeURIComponent(url)}
+  send.onclick=function(){
+    if(!navigator.share){mail();return}
+    navigator.share({title:"Need to Please",text:"Play this on a laptop:",url:url}).catch(function(e){if(e.name!=="AbortError")mail()});
+  };
+  copy.onclick=function(){
+    var done=function(ok){copy.textContent=ok?"COPIED!":"HOLD THE LINK BELOW";setTimeout(function(){copy.textContent="COPY LINK"},2500)};
+    if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){done(true)},function(){done(false)});else done(false);
+  };
+})();
+</script>
 <div class="console">
   <div class="screen" id="screen">
     <canvas id="c" width="240" height="135"></canvas>
